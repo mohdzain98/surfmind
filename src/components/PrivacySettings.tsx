@@ -186,7 +186,7 @@ const PrivacySettings = ({
       <div className="privacy-action privacy-action-all">
         <div>
           <h3>Clear All Data</h3>
-          <p>Removes history, bookmarks, and recent searches.</p>
+          <p>Removes history, bookmarks, saved links, and recent searches.</p>
         </div>
         <button
           type="button"
@@ -217,8 +217,8 @@ const PrivacySettings = ({
             dialog === "all" ? (
               <>
                 <p>
-                  This permanently removes your history, bookmarks, and recent
-                  searches from SurfMind
+                  This permanently removes your history, bookmarks, saved links,
+                  and recent searches (including pinned searches) from SurfMind
                   {isLinked ? " on this browser and every linked browser" : ""}.
                 </p>
                 <p>This cannot be undone.</p>

@@ -1,5 +1,6 @@
 import { Folder, Laptop } from "lucide-react";
 import type { SearchDoc } from "../types";
+import type { ReactNode } from "react";
 
 const getDomain = (source: string): string => {
   try {
@@ -36,6 +37,7 @@ interface SourceCardProps {
   showDate?: boolean;
   onOpen?: () => void;
   variant?: "default" | "recent";
+  renderSave?: (doc: SearchDoc) => ReactNode;
 }
 
 const SourceCard = ({
@@ -43,6 +45,7 @@ const SourceCard = ({
   showDate = false,
   onOpen,
   variant = "default",
+  renderSave,
 }: SourceCardProps) => {
   const metadata = doc?.metadata || {};
   const source = metadata.source || doc?.url || doc?.source || "";
@@ -90,13 +93,14 @@ const SourceCard = ({
     onOpen?.();
   };
 
-  return (
+  const card = (
     <div
       className={
         variant === "recent"
           ? "result-card result-card-recent"
           : "result-card bg-light p-3 border rounded mt-2"
       }
+      style={renderSave ? { paddingInlineEnd: "2.75rem" } : undefined}
       role={source ? "button" : undefined}
       tabIndex={source ? 0 : undefined}
       onClick={openSource}
@@ -139,6 +143,16 @@ const SourceCard = ({
         ) : null}
       </div>
     </div>
+  );
+  return renderSave && doc ? (
+    <div className="position-relative">
+      {card}
+      <div className="position-absolute top-0 end-0 mt-1 me-1">
+        {renderSave(doc)}
+      </div>
+    </div>
+  ) : (
+    card
   );
 };
 
