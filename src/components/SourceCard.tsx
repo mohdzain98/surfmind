@@ -134,7 +134,6 @@ const SourceCard = ({
           ? "result-card result-card-recent"
           : "result-card bg-light p-3 border rounded mt-2"
       }
-      style={renderSave ? { paddingInlineEnd: "2.75rem" } : undefined}
       role={source ? "button" : undefined}
       tabIndex={source ? 0 : undefined}
       onClick={openSource}
@@ -144,7 +143,16 @@ const SourceCard = ({
       title={source}
     >
       {displayHeading ? (
-        <p className="source-card-heading">{displayHeading}</p>
+        <p
+          className="source-card-heading"
+          style={
+            renderSave
+              ? { paddingInlineEnd: "2.25rem", overflowWrap: "anywhere" }
+              : undefined
+          }
+        >
+          {displayHeading}
+        </p>
       ) : null}
       {folder || foundOnOtherBrowser ? (
         <div className="source-context-tags">
