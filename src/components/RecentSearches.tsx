@@ -145,6 +145,56 @@ const StoredSources = ({ search, renderSave }: StoredContentProps) => (
   </>
 );
 
+const SearchPin = ({
+  search,
+  disabled,
+  onPin,
+}: {
+  search: RecentSearch;
+  disabled: boolean;
+  onPin: (id: string | number, pinned: boolean) => void;
+}) => (
+  <>
+    {search.serverId != null ? (
+      <button
+        type="button"
+        className="settings-button ms-1"
+        aria-label={search.pinned ? "Unpin search" : "Pin search"}
+        title={search.pinned ? "Unpin search" : "Pin search"}
+        aria-pressed={Boolean(search.pinned)}
+        disabled={disabled}
+        onClick={() => {
+          const id = search.serverId;
+          if (id != null) onPin(id, !search.pinned);
+        }}
+      >
+        {search.pinned ? (
+          <PinOff size={12} aria-hidden="true" />
+        ) : (
+          <Pin size={12} aria-hidden="true" />
+        )}
+      </button>
+    ) : null}
+  </>
+);
+
+const SearchGroupHeading = ({
+  search,
+  index,
+  searches,
+}: {
+  search: RecentSearch;
+  index: number;
+  searches: RecentSearch[];
+}) => {
+  if (search.pinned && index === 0)
+    return <h3 className="small text-muted">Pinned</h3>;
+  if (!search.pinned && index > 0 && searches[index - 1].pinned) {
+    return <h3 className="small text-muted mt-2">Recent</h3>;
+  }
+  return null;
+};
+
 const RecentSearches = ({
   host,
   browserUuid,
@@ -288,12 +338,11 @@ const RecentSearches = ({
         const relativeTime = formatRelativeTime(search.createdAt);
         return (
           <div key={search.id}>
-            {search.pinned && index === 0 ? (
-              <h3 className="small text-muted">Pinned</h3>
-            ) : null}
-            {!search.pinned && index > 0 && searches[index - 1].pinned ? (
-              <h3 className="small text-muted mt-2">Recent</h3>
-            ) : null}
+            <SearchGroupHeading
+              search={search}
+              index={index}
+              searches={searches}
+            />
             <article className={`recent-search-item mode-${mode}`}>
               <button
                 type="button"
@@ -353,34 +402,15 @@ const RecentSearches = ({
                       Run again
                     </button>
                   ) : null}
-                  {search.serverId != null ? (
-                    <button
-                      type="button"
-                      className="settings-button ms-1"
-                      aria-label={search.pinned ? "Unpin search" : "Pin search"}
-                      title={search.pinned ? "Unpin search" : "Pin search"}
-                      aria-pressed={Boolean(search.pinned)}
-                      disabled={busy || loading}
-                      onClick={() => {
-                        const id = search.serverId;
-                        if (id != null)
-                          void mutate(() =>
-                            setRecentSearchPinned(
-                              host,
-                              browserUuid,
-                              id,
-                              !search.pinned
-                            )
-                          );
-                      }}
-                    >
-                      {search.pinned ? (
-                        <PinOff size={12} aria-hidden="true" />
-                      ) : (
-                        <Pin size={12} aria-hidden="true" />
-                      )}
-                    </button>
-                  ) : null}
+                  <SearchPin
+                    search={search}
+                    disabled={busy || loading}
+                    onPin={(id, pinned) =>
+                      void mutate(() =>
+                        setRecentSearchPinned(host, browserUuid, id, pinned)
+                      )
+                    }
+                  />
                 </div>
               ) : null}
             </article>
