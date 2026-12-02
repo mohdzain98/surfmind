@@ -631,12 +631,15 @@ const Popup = (props: PopupProps) => {
           {!showSaved ? (
             <button
               type="button"
-              className="settings-button"
+              className="settings-button position-relative"
               onClick={() => setShowSaved(true)}
               aria-label="Open saved links"
               title="Saved links"
             >
               <Star size={17} aria-hidden="true" />
+              {!updateFlag ? (
+                <span className="saved-new-badge">NEW</span>
+              ) : null}
             </button>
           ) : null}
           <button
@@ -837,9 +840,6 @@ const Popup = (props: PopupProps) => {
             >
               <div className="search-mode-actions">
                 <div className="position-relative">
-                  {!updateFlag ? (
-                    <span className="mode-new-badge badge bg-danger">NEW</span>
-                  ) : null}
                   <button
                     type="button"
                     className={`btn btn-sm btn-outline-${tabColor[activeTab]} dropdown-toggle d-flex align-items-center gap-1`}

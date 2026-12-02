@@ -325,9 +325,12 @@ const RecentSearches = ({
         <p className="text-muted recent-searches-empty">Loading…</p>
       ) : null}
       {!loading && searches.length === 0 ? (
-        <p className="text-muted recent-searches-empty">
-          No recent searches yet.
-        </p>
+        <div className="recent-searches-empty-card">
+          <span className="recent-searches-empty-icon" aria-hidden="true">
+            <History size={22} />
+          </span>
+          <p>No recent searches yet.</p>
+        </div>
       ) : null}
 
       {searches.map((search, index) => {
