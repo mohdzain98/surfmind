@@ -70,6 +70,81 @@ interface RecentSearchesProps {
   renderSave?: (doc: SearchDoc, query: string, sourceType: string) => ReactNode;
 }
 
+type StoredContentProps = Pick<RecentSearchesProps, "renderSave"> & {
+  search: RecentSearch;
+};
+
+const StoredAnswer = ({ search, renderSave }: StoredContentProps) => (
+  <>
+    {search.searchMode === "fast" ? (
+      search.sources.length > 0 ? (
+        <div className="recent-fast-results">
+          {search.sources.map((source, index) => (
+            <SourceCard
+              key={`${source.id || source.url || "source"}-${index}`}
+              doc={source}
+              showDate={search.flag === "history"}
+              variant="recent"
+              renderSave={
+                renderSave
+                  ? (doc) => renderSave(doc, search.query, search.flag)
+                  : undefined
+              }
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="text-muted recent-searches-empty mb-0">
+          No stored results.
+        </p>
+      )
+    ) : search.answer ? (
+      <p className="recent-search-answer">
+        {truncateUrlsInText(search.answer)}
+      </p>
+    ) : null}
+  </>
+);
+
+const StoredSources = ({ search, renderSave }: StoredContentProps) => (
+  <>
+    {search.searchMode !== "fast" && search.sources.length > 0 ? (
+      <div
+        className="recent-search-source-chips d-flex flex-wrap gap-2"
+        aria-label="Stored sources"
+      >
+        {search.sources.map((source, index) => {
+          const { url, label } = getSourceDetails(source);
+          return (
+            <span
+              className="d-inline-flex align-items-center gap-1"
+              key={`${source.id || url || "source"}-${index}`}
+            >
+              <button
+                type="button"
+                className="recent-search-source-chip"
+                onClick={() => {
+                  if (url) chrome.tabs.create({ url });
+                }}
+                disabled={!url}
+                title={url}
+              >
+                <Globe2 size={11} aria-hidden="true" />
+                {label}
+              </button>
+              {renderSave?.(source, search.query, search.flag)}
+            </span>
+          );
+        })}
+      </div>
+    ) : search.searchMode !== "fast" ? (
+      <p className="text-muted recent-searches-empty mb-0">
+        No stored sources.
+      </p>
+    ) : null}
+  </>
+);
+
 const RecentSearches = ({
   host,
   browserUuid,
@@ -266,68 +341,8 @@ const RecentSearches = ({
               </button>
               {expanded ? (
                 <div className="recent-search-content" id={panelId}>
-                  {search.searchMode === "fast" ? (
-                    search.sources.length > 0 ? (
-                      <div className="recent-fast-results">
-                        {search.sources.map((source, index) => (
-                          <SourceCard
-                            key={`${source.id || source.url || "source"}-${index}`}
-                            doc={source}
-                            showDate={search.flag === "history"}
-                            variant="recent"
-                            renderSave={
-                              renderSave
-                                ? (doc) =>
-                                    renderSave(doc, search.query, search.flag)
-                                : undefined
-                            }
-                          />
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-muted recent-searches-empty mb-0">
-                        No stored results.
-                      </p>
-                    )
-                  ) : search.answer ? (
-                    <p className="recent-search-answer">
-                      {truncateUrlsInText(search.answer)}
-                    </p>
-                  ) : null}
-                  {search.searchMode !== "fast" && search.sources.length > 0 ? (
-                    <div
-                      className="recent-search-source-chips d-flex flex-wrap gap-2"
-                      aria-label="Stored sources"
-                    >
-                      {search.sources.map((source, index) => {
-                        const { url, label } = getSourceDetails(source);
-                        return (
-                          <span
-                            className="d-inline-flex align-items-center gap-1"
-                            key={`${source.id || url || "source"}-${index}`}
-                          >
-                            <button
-                              type="button"
-                              className="recent-search-source-chip"
-                              onClick={() => {
-                                if (url) chrome.tabs.create({ url });
-                              }}
-                              disabled={!url}
-                              title={url}
-                            >
-                              <Globe2 size={11} aria-hidden="true" />
-                              {label}
-                            </button>
-                            {renderSave?.(source, search.query, search.flag)}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  ) : search.searchMode !== "fast" ? (
-                    <p className="text-muted recent-searches-empty mb-0">
-                      No stored sources.
-                    </p>
-                  ) : null}
+                  <StoredAnswer search={search} renderSave={renderSave} />
+                  <StoredSources search={search} renderSave={renderSave} />
                   {onRerun ? (
                     <button
                       type="button"
