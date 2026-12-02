@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/mohdzain98/surfmind/releases">
-    <img src="https://img.shields.io/github/v/release/mohdzain98/surfmind?color=blue" alt="version"/>
+    <img src="https://img.shields.io/github/v/release/mohdzain98/surfmind?sort=date&amp;color=blue" alt="version"/>
   </a>
   <a href="https://github.com/mohdzain98/surfmind/blob/main/LICENSE">
     <img src="https://img.shields.io/badge/license-MIT-red.svg" alt="license"/>
