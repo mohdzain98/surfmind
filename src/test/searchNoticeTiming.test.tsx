@@ -160,7 +160,7 @@ test("displays backend notice verbatim in Standard mode even with no results", a
   expect(screen.queryByText(/Found in /)).not.toBeInTheDocument();
 });
 
-test("formats duration_ms as Found in 9.7s in Standard and Fast modes", async () => {
+test("shows frontend elapsed time in Standard and Fast modes", async () => {
   mockSearchStreamQueue([
     createSseResponse([
       {
@@ -187,7 +187,7 @@ test("formats duration_ms as Found in 9.7s in Standard and Fast modes", async ()
 
   renderApp();
   await submitSearch("first query");
-  expect(await screen.findByText("Found in 9.7s")).toBeInTheDocument();
+  expect(await screen.findByText(/Found in \d+\.\ds/)).toBeInTheDocument();
 
   fireEvent.click(
     screen.getByRole("button", {
@@ -198,10 +198,10 @@ test("formats duration_ms as Found in 9.7s in Standard and Fast modes", async ()
 
   await submitSearch("second query");
   expect(await screen.findByText(/Fast Hit/)).toBeInTheDocument();
-  expect(await screen.findByText("Found in 9.7s")).toBeInTheDocument();
+  expect(await screen.findByText(/Found in \d+\.\ds/)).toBeInTheDocument();
 });
 
-test("omits timing line when response does not include duration_ms", async () => {
+test("shows elapsed time even when backend duration is omitted", async () => {
   mockSearchStreamQueue([
     createSseResponse([
       {
@@ -219,7 +219,7 @@ test("omits timing line when response does not include duration_ms", async () =>
   await submitSearch("query without timing");
 
   expect(await screen.findByText("Answer without timing")).toBeInTheDocument();
-  expect(screen.queryByText(/Found in /)).not.toBeInTheDocument();
+  expect(await screen.findByText(/Found in \d+\.\ds/)).toBeInTheDocument();
 });
 
 test("clears previous notice and timing as soon as a new search starts", async () => {
@@ -243,12 +243,12 @@ test("clears previous notice and timing as soon as a new search starts", async (
   await submitSearch("initial query");
 
   expect(await screen.findByText("First search notice")).toBeInTheDocument();
-  expect(screen.getByText("Found in 9.7s")).toBeInTheDocument();
+  expect(await screen.findByText(/Found in \d+\.\ds/)).toBeInTheDocument();
 
   await submitSearch("follow-up query");
 
   await waitFor(() =>
     expect(screen.queryByText("First search notice")).not.toBeInTheDocument()
   );
-  expect(screen.queryByText("Found in 9.7s")).not.toBeInTheDocument();
+  expect(screen.queryByText(/Found in /)).not.toBeInTheDocument();
 });

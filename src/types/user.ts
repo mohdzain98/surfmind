@@ -60,6 +60,7 @@ export interface UserStateShape {
   fastNoMatch: boolean;
   searchNotice: string | null;
   searchDurationMs: number | null;
+  searchStartedAt?: number | null;
 }
 
 export type UserAction = {

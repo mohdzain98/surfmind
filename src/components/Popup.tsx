@@ -137,8 +137,23 @@ const Popup = (props: PopupProps) => {
     resultFastStrictness,
     fastNoMatch,
     searchNotice,
-    searchDurationMs,
+    searchStartedAt,
   } = state;
+  const [elapsedSearchMs, setElapsedSearchMs] = useState<number | null>(null);
+  useEffect(() => {
+    setElapsedSearchMs(null);
+    if (!finalReceived || loading || syncing || searchStartedAt == null) return;
+    let secondFrame = 0;
+    const firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => {
+        setElapsedSearchMs(performance.now() - searchStartedAt);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(secondFrame);
+    };
+  }, [finalReceived, loading, syncing, searchStartedAt]);
   useEffect(() => {
     initializePopup(host);
   }, [host, initializePopup]);
@@ -221,6 +236,7 @@ const Popup = (props: PopupProps) => {
       fastNoMatch: false,
       searchNotice: null,
       searchDurationMs: null,
+      searchStartedAt: null,
       ...statePatch,
     });
   };
@@ -408,6 +424,7 @@ const Popup = (props: PopupProps) => {
       fastNoMatch: false,
       searchNotice: null,
       searchDurationMs: null,
+      searchStartedAt: null,
     });
   };
 
@@ -441,6 +458,7 @@ const Popup = (props: PopupProps) => {
       fastNoMatch: false,
       searchNotice: null,
       searchDurationMs: null,
+      searchStartedAt: null,
     });
   };
 
@@ -1175,9 +1193,9 @@ const Popup = (props: PopupProps) => {
             </section>
           ) : null}
 
-          {finalReceived && searchDurationMs != null ? (
+          {finalReceived && elapsedSearchMs != null && resultMode != null ? (
             <p className="text-muted mt-2 mb-1" style={{ fontSize: "11px" }}>
-              Found in {(searchDurationMs / 1000).toFixed(1)}s
+              Found in {(elapsedSearchMs / 1000).toFixed(1)}s
             </p>
           ) : null}
 
