@@ -9,6 +9,7 @@ import {
   RefreshCw,
   Settings,
   Sparkles,
+  Star,
   Trash2,
 } from "lucide-react";
 import type {
@@ -31,6 +32,7 @@ import SettingsHome from "./SettingsHome";
 import SavedHistory from "./SavedHistory";
 import SavedBookmarks from "./SavedBookmarks";
 import RecentSearches from "./RecentSearches";
+import { SavedLinksView, useSavedLinks } from "./SavedLinks";
 import SearchComposer from "./SearchComposer";
 import BookmarkFolderPicker from "./BookmarkFolderPicker";
 import SearchThought from "./SearchThought";
@@ -135,8 +137,23 @@ const Popup = (props: PopupProps) => {
     resultFastStrictness,
     fastNoMatch,
     searchNotice,
-    searchDurationMs,
+    searchStartedAt,
   } = state;
+  const [elapsedSearchMs, setElapsedSearchMs] = useState<number | null>(null);
+  useEffect(() => {
+    setElapsedSearchMs(null);
+    if (!finalReceived || loading || syncing || searchStartedAt == null) return;
+    let secondFrame = 0;
+    const firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => {
+        setElapsedSearchMs(performance.now() - searchStartedAt);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(secondFrame);
+    };
+  }, [finalReceived, loading, syncing, searchStartedAt]);
   useEffect(() => {
     initializePopup(host);
   }, [host, initializePopup]);
@@ -182,6 +199,8 @@ const Popup = (props: PopupProps) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [lastSearchTab, setLastSearchTab] = useState<ActiveTab>("history");
   const [showRecentPage, setShowRecentPage] = useState(false);
+  const [showSaved, setShowSaved] = useState(false);
+  const saved = useSavedLinks(host, userId, showSaved);
   const [settingsView, setSettingsView] = useState<SettingsView>("home");
   const [showRatePrompt, setShowRatePrompt] = useState(false);
   const [manualSync, setManualSync] = useState({
@@ -217,6 +236,7 @@ const Popup = (props: PopupProps) => {
       fastNoMatch: false,
       searchNotice: null,
       searchDurationMs: null,
+      searchStartedAt: null,
       ...statePatch,
     });
   };
@@ -404,6 +424,7 @@ const Popup = (props: PopupProps) => {
       fastNoMatch: false,
       searchNotice: null,
       searchDurationMs: null,
+      searchStartedAt: null,
     });
   };
 
@@ -437,6 +458,7 @@ const Popup = (props: PopupProps) => {
       fastNoMatch: false,
       searchNotice: null,
       searchDurationMs: null,
+      searchStartedAt: null,
     });
   };
 
@@ -580,12 +602,17 @@ const Popup = (props: PopupProps) => {
       {/* ── Header ── */}
       <div className="panel-nav d-flex align-items-center mb-3">
         <div className="flex-grow-1">
-          {showRecentPage ? (
+          {showSaved || showRecentPage ? (
             <button
               type="button"
               className="panel-back-button"
-              onClick={() => setShowRecentPage(false)}
-              aria-label="Back to answer"
+              onClick={() => {
+                if (showSaved) setShowSaved(false);
+                else setShowRecentPage(false);
+              }}
+              aria-label={
+                showSaved ? "Back from saved links" : "Back to answer"
+              }
             >
               <ArrowLeft size={17} aria-hidden="true" />
               Back
@@ -619,6 +646,20 @@ const Popup = (props: PopupProps) => {
         </div>
 
         <div className="panel-nav-actions">
+          {!showSaved ? (
+            <button
+              type="button"
+              className="settings-button position-relative"
+              onClick={() => setShowSaved(true)}
+              aria-label="Open saved links"
+              title="Saved links"
+            >
+              <Star size={17} aria-hidden="true" />
+              {!updateFlag ? (
+                <span className="saved-new-badge">NEW</span>
+              ) : null}
+            </button>
+          ) : null}
           <button
             type="button"
             className={`manual-sync-button ${manualSync.status === "syncing" ? "is-syncing" : ""} ${allLocalPagesSynced ? "is-synced" : ""}`}
@@ -648,7 +689,10 @@ const Popup = (props: PopupProps) => {
           <button
             type="button"
             className={`settings-button ${activeTab === "settings" ? "is-active" : ""}`}
-            onClick={handleSettingsToggle}
+            onClick={() => {
+              setShowSaved(false);
+              handleSettingsToggle();
+            }}
             aria-label={
               activeTab === "settings" ? "Return to search" : "Open settings"
             }
@@ -677,12 +721,22 @@ const Popup = (props: PopupProps) => {
         </div>
       ) : null}
 
-      {showRecentPage ? (
+      {saved.status &&
+      (showSaved || (hasSearchActivity && activeTab !== "settings")) ? (
+        <p role="status" className="small text-muted">
+          {saved.status}
+        </p>
+      ) : null}
+
+      {showSaved ? (
+        <SavedLinksView saved={saved} />
+      ) : showRecentPage ? (
         <div className="recent-searches-page">
           <RecentSearches
             host={host}
             browserUuid={userId}
             onRerun={handleRerunRecentSearch}
+            renderSave={saved.renderSave}
           />
         </div>
       ) : (
@@ -804,9 +858,6 @@ const Popup = (props: PopupProps) => {
             >
               <div className="search-mode-actions">
                 <div className="position-relative">
-                  {!updateFlag ? (
-                    <span className="mode-new-badge badge bg-danger">NEW</span>
-                  ) : null}
                   <button
                     type="button"
                     className={`btn btn-sm btn-outline-${tabColor[activeTab]} dropdown-toggle d-flex align-items-center gap-1`}
@@ -1056,6 +1107,9 @@ const Popup = (props: PopupProps) => {
                         doc={doc}
                         showDate={true}
                         onOpen={handleSourceOpen}
+                        renderSave={(doc) =>
+                          saved.renderSave(doc, query, activeTab)
+                        }
                       />
                     ))}
                   </div>
@@ -1078,6 +1132,9 @@ const Popup = (props: PopupProps) => {
                         doc={doc}
                         showDate={false}
                         onOpen={handleSourceOpen}
+                        renderSave={(doc) =>
+                          saved.renderSave(doc, query, activeTab)
+                        }
                       />
                     ))}
                   </div>
@@ -1100,6 +1157,9 @@ const Popup = (props: PopupProps) => {
                     doc={doc}
                     showDate={activeTab === "history"}
                     onOpen={handleSourceOpen}
+                    renderSave={(doc) =>
+                      saved.renderSave(doc, query, activeTab)
+                    }
                   />
                 ))}
               </div>
@@ -1133,9 +1193,9 @@ const Popup = (props: PopupProps) => {
             </section>
           ) : null}
 
-          {finalReceived && searchDurationMs != null ? (
+          {finalReceived && elapsedSearchMs != null && resultMode != null ? (
             <p className="text-muted mt-2 mb-1" style={{ fontSize: "11px" }}>
-              Found in {(searchDurationMs / 1000).toFixed(1)}s
+              Found in {(elapsedSearchMs / 1000).toFixed(1)}s
             </p>
           ) : null}
 
@@ -1144,6 +1204,7 @@ const Popup = (props: PopupProps) => {
               host={host}
               browserUuid={userId}
               onRerun={handleRerunRecentSearch}
+              renderSave={saved.renderSave}
             />
           ) : null}
 

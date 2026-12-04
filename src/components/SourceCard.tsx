@@ -1,5 +1,6 @@
 import { Folder, Laptop } from "lucide-react";
 import type { SearchDoc } from "../types";
+import type { ReactNode } from "react";
 
 const getDomain = (source: string): string => {
   try {
@@ -36,18 +37,74 @@ interface SourceCardProps {
   showDate?: boolean;
   onOpen?: () => void;
   variant?: "default" | "recent";
+  renderSave?: (doc: SearchDoc) => ReactNode;
 }
+
+const firstValue = (...values: any[]) => values.find(Boolean);
+
+const getSourceDetails = (doc?: SearchDoc) => {
+  const metadata = doc?.metadata || {};
+  const source = firstValue(metadata.source, doc?.url, doc?.source, "") || "";
+  const domain =
+    firstValue(metadata.domain, doc?.domain, getDomain(source)) || "";
+  const title = firstValue(metadata.title, doc?.title) || "";
+  const rawPath = firstValue(
+    metadata.heading_path,
+    metadata.headingPath,
+    doc?.heading_path,
+    doc?.headingPath
+  );
+  return {
+    metadata,
+    source,
+    domain,
+    title,
+    headingPath: Array.isArray(rawPath)
+      ? rawPath.filter(Boolean).join(" > ")
+      : rawPath,
+    dateValue: firstValue(
+      metadata.visited_at,
+      metadata.date,
+      doc?.visited_at,
+      doc?.date
+    ),
+    snippet: String(
+      firstValue(
+        doc?.snippet,
+        metadata.snippet,
+        doc?.content,
+        metadata.content
+      ) || ""
+    ).trim(),
+    folder: String(firstValue(metadata.folder, doc?.folder) || "").trim(),
+    sourceDeviceName: String(
+      firstValue(
+        metadata.device_name,
+        metadata.source_device_name,
+        doc?.source_device_name
+      ) || ""
+    ).trim(),
+  };
+};
 
 const SourceCard = ({
   doc,
   showDate = false,
   onOpen,
   variant = "default",
+  renderSave,
 }: SourceCardProps) => {
-  const metadata = doc?.metadata || {};
-  const source = metadata.source || doc?.url || doc?.source || "";
-  const domain = metadata.domain || doc?.domain || getDomain(source);
-  const title = metadata.title || doc?.title || "";
+  const {
+    metadata,
+    source,
+    domain,
+    title,
+    headingPath,
+    dateValue,
+    snippet,
+    folder,
+    sourceDeviceName,
+  } = getSourceDetails(doc);
   const displayDomain = domain
     ? domain.charAt(0).toUpperCase() + domain.slice(1)
     : "";
@@ -55,31 +112,11 @@ const SourceCard = ({
     displayDomain && title
       ? `${displayDomain} | ${title}`
       : title || displayDomain;
-  const rawHeadingPath =
-    metadata.heading_path ||
-    metadata.headingPath ||
-    doc?.heading_path ||
-    doc?.headingPath;
-  const headingPath = Array.isArray(rawHeadingPath)
-    ? rawHeadingPath.filter(Boolean).join(" > ")
-    : rawHeadingPath;
-  const dateValue =
-    metadata.visited_at || metadata.date || doc?.visited_at || doc?.date;
   const relativeDate = showDate && dateValue ? getDaysAgo(dateValue) : "";
-  const snippet = String(
-    doc?.snippet || metadata.snippet || doc?.content || metadata.content || ""
-  ).trim();
-  const folder = String(metadata.folder || doc?.folder || "").trim();
   const foundOnOtherBrowser =
     metadata.found_on_other_browser === true ||
     doc?.found_on_other_browser === true ||
     Boolean(metadata.source_device_name || doc?.source_device_name);
-  const sourceDeviceName = String(
-    metadata.device_name ||
-      metadata.source_device_name ||
-      doc?.source_device_name ||
-      ""
-  ).trim();
   const linkedBrowserLabel = sourceDeviceName
     ? `Found on ${sourceDeviceName}`
     : "Found on another browser";
@@ -90,7 +127,7 @@ const SourceCard = ({
     onOpen?.();
   };
 
-  return (
+  const card = (
     <div
       className={
         variant === "recent"
@@ -106,7 +143,16 @@ const SourceCard = ({
       title={source}
     >
       {displayHeading ? (
-        <p className="source-card-heading">{displayHeading}</p>
+        <p
+          className="source-card-heading"
+          style={
+            renderSave
+              ? { paddingInlineEnd: "2.25rem", overflowWrap: "anywhere" }
+              : undefined
+          }
+        >
+          {displayHeading}
+        </p>
       ) : null}
       {folder || foundOnOtherBrowser ? (
         <div className="source-context-tags">
@@ -139,6 +185,16 @@ const SourceCard = ({
         ) : null}
       </div>
     </div>
+  );
+  return renderSave && doc ? (
+    <div className="position-relative">
+      {card}
+      <div className="position-absolute top-0 end-0 mt-1 me-1">
+        {renderSave(doc)}
+      </div>
+    </div>
+  ) : (
+    card
   );
 };
 

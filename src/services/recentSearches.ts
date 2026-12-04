@@ -42,6 +42,14 @@ export const normalizeRecentSearch = (
   const value = search || {};
   return {
     id: String(value.id || `recent-search-${index}`),
+    ...(typeof value.id === "number" ||
+    (typeof value.id === "string" && value.id)
+      ? { serverId: value.id }
+      : {}),
+    ...(value.pinned === true ? { pinned: true } : {}),
+    ...(typeof value.pinned_at === "string"
+      ? { pinnedAt: value.pinned_at }
+      : {}),
     query: String(value.query || "Untitled search"),
     flag: normalizeFlag(value),
     searchMode: normalizeRecentSearchMode(value),
@@ -76,7 +84,18 @@ export const fetchRecentSearches = async (
   const searches: ApiPayload[] = Array.isArray(data.searches)
     ? data.searches
     : [];
-  return searches
-    .slice(0, limit)
-    .map((search, index) => normalizeRecentSearch(search, index));
+  const separatePins: ApiPayload[] = Array.isArray(data.pinned)
+    ? data.pinned.map((search: ApiPayload) => ({ ...search, pinned: true }))
+    : [];
+  const entries = [...separatePins, ...searches].map(normalizeRecentSearch);
+  const seen = new Set<string>();
+  const unique = entries.filter(({ id }) => {
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+  return [
+    ...unique.filter((entry) => entry.pinned),
+    ...unique.filter((entry) => !entry.pinned).slice(0, limit),
+  ];
 };

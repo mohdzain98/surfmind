@@ -10,6 +10,7 @@ import {
   SearchCheck,
   SlidersHorizontal,
   Sparkles,
+  Star,
   Trash2,
   Zap,
 } from "lucide-react";
@@ -100,6 +101,11 @@ const MINOR_UPDATE_CONTENT: Record<
   string,
   { title: string; description: string }
 > = {
+  "1.110.0": {
+    title: "Keep the links and searches you want",
+    description:
+      "Star a result to keep it in Saved links, or pin a recent search to return to its answer and sources. Saved links sync across linked browsers.",
+  },
   "1.80.4": {
     title: "Search inside bookmark folders",
     description:
@@ -218,7 +224,7 @@ const Update = ({
   const content =
     (version ? MINOR_UPDATE_CONTENT[version] : undefined) ||
     DEFAULT_MINOR_UPDATE;
-  const BannerIcon = FolderSearch;
+  const BannerIcon = version === "1.110.0" ? Star : FolderSearch;
 
   return (
     <aside className="update-banner" aria-label="What’s new">
@@ -226,7 +232,7 @@ const Update = ({
         <BannerIcon size={16} />
       </span>
       <div className="update-banner-content">
-        <span className="update-banner-label">New</span>
+        <span className="update-banner-label">NEW</span>
         <strong>{content.title}</strong>
         <p>{content.description}</p>
       </div>

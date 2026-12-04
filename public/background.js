@@ -229,6 +229,21 @@ chrome.bookmarks.onChanged.addListener(markBookmarksDirty);
 chrome.bookmarks.onMoved.addListener(markBookmarksDirty);
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (request.action === "checkSavedLink") {
+    (async () => {
+      try {
+        const classification = await contentFilter.classifyItem({
+          url: request.url,
+          title: request.title,
+          metaDescription: request.snippet,
+        });
+        sendResponse({ allowed: classification.flagged === false });
+      } catch {
+        sendResponse({ allowed: false });
+      }
+    })();
+    return true;
+  }
   if (request.action === "syncAllData") {
     const host = request.host || "";
     Promise.all([ensureSyncAlarm(), ensureBookmarkSyncAlarm()])

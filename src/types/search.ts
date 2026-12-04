@@ -14,6 +14,9 @@ export interface SearchRequest {
 }
 
 export interface RecentSearch {
+  serverId?: string | number;
+  pinned?: boolean;
+  pinnedAt?: string;
   id: string;
   query: string;
   flag: SearchFlag;

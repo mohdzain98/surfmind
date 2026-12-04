@@ -259,6 +259,7 @@ const UserState = ({ children }: { children?: ReactNode }) => {
         fastNoMatch: false,
         searchNotice: null,
         searchDurationMs: null,
+        searchStartedAt: performance.now(),
       });
 
       try {
@@ -480,6 +481,7 @@ const UserState = ({ children }: { children?: ReactNode }) => {
         searchNotice: null,
         searchDurationMs: null,
         syncing: true,
+        searchStartedAt: null,
         noti:
           action === "paired"
             ? "Browser linked. Shared history is ready to search."
