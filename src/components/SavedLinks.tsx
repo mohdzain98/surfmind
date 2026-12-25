@@ -9,29 +9,7 @@ import {
   type SavedLinkList,
 } from "../services/savedLinks";
 
-const webUrl = (value: unknown) => {
-  if (typeof value !== "string") return null;
-  try {
-    const url = new URL(value);
-    return ["http:", "https:"].includes(url.protocol) &&
-      !url.username &&
-      !url.password
-      ? url
-      : null;
-  } catch {
-    return null;
-  }
-};
-
-const matchKey = (value: string) => {
-  const url = webUrl(value);
-  if (!url) return "";
-  url.hash = "";
-  for (const name of Array.from(url.searchParams.keys())) {
-    if (name.toLowerCase().startsWith("utm_")) url.searchParams.delete(name);
-  }
-  return url.href.replace(/\/(?=\?|$)/, "");
-};
+import { normalizeUrl, webUrl } from "../services/normalizeUrl";
 
 export const useSavedLinks = (
   host: string,
@@ -76,7 +54,7 @@ export const useSavedLinks = (
     mutation.current = true;
     const request = ++generation.current;
     setBusy(true);
-    setPendingUrl(url ? matchKey(url) : null);
+    setPendingUrl(url ? normalizeUrl(url) : null);
     setStatus("");
     try {
       await operation();
@@ -98,11 +76,10 @@ export const useSavedLinks = (
   const renderSave = (doc: SearchDoc, query?: string, sourceType?: string) => {
     const metadata = doc.metadata || {};
     const source = metadata.source || doc.url || doc.source;
-    if (!webUrl(source) || !list) return null;
-    const saved = list.items.find(
-      (item) => matchKey(item.url) === matchKey(source)
-    );
-    const pending = busy && pendingUrl === matchKey(source);
+    const key = normalizeUrl(source);
+    if (!key || !list) return null;
+    const saved = list.items.find((item) => normalizeUrl(item.url) === key);
+    const pending = busy && pendingUrl === key;
     return (
       <button
         type="button"

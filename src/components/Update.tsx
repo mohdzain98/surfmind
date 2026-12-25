@@ -101,6 +101,11 @@ const MINOR_UPDATE_CONTENT: Record<
   string,
   { title: string; description: string }
 > = {
+  "1.120.0": {
+    title: "Search more of this browser",
+    description:
+      "Enable open tabs, Reading List, and downloads in Settings. Local matches appear in every search.",
+  },
   "1.110.0": {
     title: "Keep the links and searches you want",
     description:

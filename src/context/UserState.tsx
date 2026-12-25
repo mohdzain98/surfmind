@@ -260,6 +260,7 @@ const UserState = ({ children }: { children?: ReactNode }) => {
         searchNotice: null,
         searchDurationMs: null,
         searchStartedAt: performance.now(),
+        submittedQuery: query,
       });
 
       try {

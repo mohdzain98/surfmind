@@ -29,6 +29,7 @@ import Update from "./Update";
 import SyncSettings from "./SyncSettings";
 import PrivacySettings from "./PrivacySettings";
 import SettingsHome from "./SettingsHome";
+import LocalSourceSettings from "./LocalSourceSettings";
 import SavedHistory from "./SavedHistory";
 import SavedBookmarks from "./SavedBookmarks";
 import RecentSearches from "./RecentSearches";
@@ -37,6 +38,8 @@ import SearchComposer from "./SearchComposer";
 import BookmarkFolderPicker from "./BookmarkFolderPicker";
 import SearchThought from "./SearchThought";
 import SourceCard from "./SourceCard";
+import LocalSearchResults from "./LocalSearchResults";
+import { useLocalAnnotations } from "../hooks/useLocalAnnotations";
 import RatePromptBanner from "./RatePromptBanner";
 import SearchModeToggle from "./SearchModeToggle";
 import FastModeSettings from "./FastModeSettings";
@@ -93,7 +96,7 @@ const WELCOME_LINES = [
 ];
 
 type SettingsView =
-  "home" | "sync" | "fast" | "history" | "bookmarks" | "privacy";
+  "home" | "sync" | "fast" | "history" | "bookmarks" | "local" | "privacy";
 
 const capitalize = (value: string): string =>
   value.charAt(0).toUpperCase() + value.slice(1);
@@ -481,6 +484,17 @@ const Popup = (props: PopupProps) => {
     (doc) => (doc.metadata?.type || doc.type) === "bookmark"
   );
   const isCombined = activeTab === "combined";
+  const annotations = useLocalAnnotations(
+    docs,
+    activeTab !== "settings" && finalReceived
+  );
+  const [hasLocalMatches, setHasLocalMatches] = useState(false);
+  const emptyScopeMessage = {
+    history: "Nothing in your history",
+    bookmark: "Nothing in your bookmarks",
+    combined: "Nothing in your history or bookmarks",
+    settings: "",
+  }[activeTab];
   const hasSearchActivity = Boolean(
     loading || syncing || step || finalReceived || head || docs.length
   );
@@ -655,7 +669,7 @@ const Popup = (props: PopupProps) => {
               title="Saved links"
             >
               <Star size={17} aria-hidden="true" />
-              {!updateFlag ? (
+              {!updateFlag && updateVersion === "1.110.0" ? (
                 <span className="saved-new-badge">NEW</span>
               ) : null}
             </button>
@@ -793,6 +807,7 @@ const Popup = (props: PopupProps) => {
                   onOpenSync={() => setSettingsView("sync")}
                   onOpenHistory={() => setSettingsView("history")}
                   onOpenBookmarks={() => setSettingsView("bookmarks")}
+                  onOpenLocalSources={() => setSettingsView("local")}
                   onOpenFastMode={() => setSettingsView("fast")}
                   onOpenPrivacy={() => setSettingsView("privacy")}
                   pageCounts={pageCounts}
@@ -829,6 +844,11 @@ const Popup = (props: PopupProps) => {
                   <SavedBookmarks
                     onSearchFolder={handleSearchInBookmarkFolder}
                   />
+                </div>
+              ) : null}
+              {settingsView === "local" ? (
+                <div className="settings-detail">
+                  <LocalSourceSettings />
                 </div>
               ) : null}
               {settingsView === "privacy" ? (
@@ -977,6 +997,17 @@ const Popup = (props: PopupProps) => {
             />
           ) : null}
 
+          {activeTab !== "settings" &&
+          searchStartedAt != null &&
+          state.submittedQuery ? (
+            <LocalSearchResults
+              onMatchesChange={setHasLocalMatches}
+              key={searchStartedAt}
+              query={state.submittedQuery}
+              renderSave={saved.renderSave}
+            />
+          ) : null}
+
           {finalReceived && resultMode !== "fast" && searchNotice != null ? (
             <div
               className="alert alert-info small py-2 mt-2 mb-2"
@@ -1008,9 +1039,14 @@ const Popup = (props: PopupProps) => {
                   className="answer-text"
                   style={{ fontSize: "13px", margin: "0 0 6px 0" }}
                 >
-                  {hasEmptyHistoryAnswer
-                    ? "SurfMind hasn’t saved any searchable visits yet."
-                    : truncateUrlsInText(parsed.summary)}
+                  {hasLocalMatches &&
+                  docs.length === 0 &&
+                  (hasNoDataAnswer ||
+                    parsed.summary === "No results found for this query.")
+                    ? emptyScopeMessage
+                    : hasEmptyHistoryAnswer
+                      ? "SurfMind hasn’t saved any searchable visits yet."
+                      : truncateUrlsInText(parsed.summary)}
                 </p>
                 {hasEmptyHistoryAnswer ? (
                   <p className="answer-context mb-0">
@@ -1059,8 +1095,16 @@ const Popup = (props: PopupProps) => {
               <div className="fast-no-match-icon" aria-hidden="true">
                 <Sparkles size={18} />
               </div>
-              <h2 id="fast-no-match-title">No confident match found</h2>
-              <p>Try rephrasing your search, or use a wider search option.</p>
+              <h2 id="fast-no-match-title">
+                {hasLocalMatches
+                  ? emptyScopeMessage
+                  : "No confident match found"}
+              </h2>
+              <p>
+                {hasLocalMatches
+                  ? "Your matches on this browser are shown above."
+                  : "Try rephrasing your search, or use a wider search option."}
+              </p>
               <div className="fast-no-match-actions">
                 <button
                   type="button"
@@ -1106,6 +1150,7 @@ const Popup = (props: PopupProps) => {
                         key={i}
                         doc={doc}
                         showDate={true}
+                        annotations={annotations}
                         onOpen={handleSourceOpen}
                         renderSave={(doc) =>
                           saved.renderSave(doc, query, activeTab)
@@ -1131,6 +1176,7 @@ const Popup = (props: PopupProps) => {
                         key={i}
                         doc={doc}
                         showDate={false}
+                        annotations={annotations}
                         onOpen={handleSourceOpen}
                         renderSave={(doc) =>
                           saved.renderSave(doc, query, activeTab)
@@ -1156,6 +1202,7 @@ const Popup = (props: PopupProps) => {
                     key={i}
                     doc={doc}
                     showDate={activeTab === "history"}
+                    annotations={annotations}
                     onOpen={handleSourceOpen}
                     renderSave={(doc) =>
                       saved.renderSave(doc, query, activeTab)

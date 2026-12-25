@@ -1,4 +1,8 @@
-import { Folder, Laptop } from "lucide-react";
+import { useState } from "react";
+import { AppWindow, BookOpen, Download, Folder, Laptop } from "lucide-react";
+import { sourceUrl, type LocalAnnotations } from "../services/localAnnotations";
+import { openLocalResult, type LocalResult } from "../services/localSources";
+import { normalizeUrl } from "../services/normalizeUrl";
 import type { SearchDoc } from "../types";
 import type { ReactNode } from "react";
 
@@ -38,13 +42,14 @@ interface SourceCardProps {
   onOpen?: () => void;
   variant?: "default" | "recent";
   renderSave?: (doc: SearchDoc) => ReactNode;
+  annotations?: LocalAnnotations;
 }
 
 const firstValue = (...values: any[]) => values.find(Boolean);
 
 const getSourceDetails = (doc?: SearchDoc) => {
   const metadata = doc?.metadata || {};
-  const source = firstValue(metadata.source, doc?.url, doc?.source, "") || "";
+  const source = doc ? sourceUrl(doc) : "";
   const domain =
     firstValue(metadata.domain, doc?.domain, getDomain(source)) || "";
   const title = firstValue(metadata.title, doc?.title) || "";
@@ -87,12 +92,69 @@ const getSourceDetails = (doc?: SearchDoc) => {
   };
 };
 
+const LocalBadges = ({ rows }: { rows: LocalResult[] }) => {
+  const [expanded, setExpanded] = useState(false);
+  const [tabUnavailable, setTabUnavailable] = useState(false);
+  const visible = rows.filter(
+    (row) => row.source !== "tabs" || !tabUnavailable
+  );
+  const switchTab = async (row: LocalResult) => {
+    try {
+      await openLocalResult(row);
+    } catch {
+      setTabUnavailable(true);
+    }
+  };
+  return (
+    <div className="source-context-tags">
+      {visible.slice(0, expanded ? visible.length : 2).map((row) => {
+        if (row.source === "tabs") {
+          return (
+            <button
+              key={row.source}
+              type="button"
+              className="local-source-tag"
+              onClick={() => void switchTab(row)}
+            >
+              <AppWindow size={11} aria-hidden="true" />
+              Open in a tab
+            </button>
+          );
+        }
+        const reading = row.source === "reading_list";
+        const Icon = reading ? BookOpen : Download;
+        const label = reading ? "In Reading list" : `Downloaded: ${row.title}`;
+        return (
+          <span key={row.source} className="local-source-tag" title={label}>
+            <Icon size={11} aria-hidden="true" />
+            <span>{label}</span>
+          </span>
+        );
+      })}
+      {visible.length > 2 ? (
+        <button
+          type="button"
+          className="local-source-tag"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? "Show less" : `+${visible.length - 2}`}
+        </button>
+      ) : null}
+      {tabUnavailable ? (
+        <small role="status">This tab is no longer available.</small>
+      ) : null}
+    </div>
+  );
+};
+
 const SourceCard = ({
   doc,
   showDate = false,
   onOpen,
   variant = "default",
   renderSave,
+  annotations,
 }: SourceCardProps) => {
   const {
     metadata,
@@ -120,6 +182,7 @@ const SourceCard = ({
   const linkedBrowserLabel = sourceDeviceName
     ? `Found on ${sourceDeviceName}`
     : "Found on another browser";
+  const badges = annotations?.get(normalizeUrl(source));
 
   const openSource = () => {
     if (!source) return;
@@ -134,56 +197,63 @@ const SourceCard = ({
           ? "result-card result-card-recent"
           : "result-card bg-light p-3 border rounded mt-2"
       }
-      role={source ? "button" : undefined}
-      tabIndex={source ? 0 : undefined}
-      onClick={openSource}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") openSource();
-      }}
-      title={source}
     >
-      {displayHeading ? (
-        <p
-          className="source-card-heading"
-          style={
-            renderSave
-              ? { paddingInlineEnd: "2.25rem", overflowWrap: "anywhere" }
-              : undefined
+      <div
+        role={source ? "button" : undefined}
+        tabIndex={source ? 0 : undefined}
+        onClick={openSource}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openSource();
           }
-        >
-          {displayHeading}
-        </p>
-      ) : null}
-      {folder || foundOnOtherBrowser ? (
-        <div className="source-context-tags">
-          {folder ? (
-            <span className="source-folder-tag" title={folder}>
-              <Folder size={11} aria-hidden="true" />
-              <span>{folder}</span>
-            </span>
-          ) : null}
-          {foundOnOtherBrowser ? (
-            <span className="linked-browser-tag" title={linkedBrowserLabel}>
-              <Laptop size={11} aria-hidden="true" />
-              <span>{linkedBrowserLabel}</span>
-            </span>
+        }}
+        title={source}
+      >
+        {displayHeading ? (
+          <p
+            className="source-card-heading"
+            style={
+              renderSave
+                ? { paddingInlineEnd: "2.25rem", overflowWrap: "anywhere" }
+                : undefined
+            }
+          >
+            {displayHeading}
+          </p>
+        ) : null}
+        {folder || foundOnOtherBrowser ? (
+          <div className="source-context-tags">
+            {folder ? (
+              <span className="source-folder-tag" title={folder}>
+                <Folder size={11} aria-hidden="true" />
+                <span>{folder}</span>
+              </span>
+            ) : null}
+            {foundOnOtherBrowser ? (
+              <span className="linked-browser-tag" title={linkedBrowserLabel}>
+                <Laptop size={11} aria-hidden="true" />
+                <span>{linkedBrowserLabel}</span>
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+        {headingPath ? (
+          <p className="heading-breadcrumb" title={headingPath}>
+            {headingPath}
+          </p>
+        ) : null}
+        {snippet ? <p className="source-snippet">{snippet}</p> : null}
+        <div className="source-card-link-row">
+          <p className="source-card-link" title={source}>
+            {getShortUrl(source)}
+          </p>
+          {relativeDate ? (
+            <p className="source-card-date">{relativeDate}</p>
           ) : null}
         </div>
-      ) : null}
-      {headingPath ? (
-        <p className="heading-breadcrumb" title={headingPath}>
-          {headingPath}
-        </p>
-      ) : null}
-      {snippet ? <p className="source-snippet">{snippet}</p> : null}
-      <div className="source-card-link-row">
-        <p className="source-card-link" title={source}>
-          {getShortUrl(source)}
-        </p>
-        {relativeDate ? (
-          <p className="source-card-date">{relativeDate}</p>
-        ) : null}
       </div>
+      {badges?.length ? <LocalBadges key={source} rows={badges} /> : null}
     </div>
   );
   return renderSave && doc ? (

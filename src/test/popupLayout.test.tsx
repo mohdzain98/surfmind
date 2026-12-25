@@ -123,6 +123,59 @@ beforeEach(() => {
   } as unknown as typeof chrome;
 });
 
+test("the 1.12 update introduces local sources without marking Saved links as new", () => {
+  renderPopup({
+    updateNotice: "minor",
+    updateFlag: false,
+    updateVersion: "1.120.0",
+  });
+  expect(screen.getByText("Search more of this browser")).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Open saved links" })
+  ).not.toHaveTextContent("NEW");
+});
+
+test("local source settings open separately and update the subtitle on return", async () => {
+  const stored: Record<string, unknown> = {};
+  (chrome.storage.local.get as jest.Mock).mockResolvedValue(stored);
+  (chrome.storage.local.set as jest.Mock).mockImplementation(async (values) => {
+    Object.assign(stored, values);
+  });
+  Object.assign(chrome, {
+    permissions: {
+      request: jest.fn().mockResolvedValue(true),
+      contains: jest.fn().mockResolvedValue(true),
+      onRemoved: { addListener: jest.fn(), removeListener: jest.fn() },
+    },
+    readingList: { query: jest.fn() },
+    downloads: { search: jest.fn() },
+  });
+  Object.assign(chrome.tabs, { query: jest.fn() });
+  renderPopup({ activeTab: "settings" });
+  const tile = await screen.findByRole("button", {
+    name: /Search more of this browser Off/,
+  });
+  expect(screen.queryByRole("switch")).toBeNull();
+  fireEvent.click(tile);
+  const tabs = screen.getByRole("switch", { name: "Open tabs" });
+  await waitFor(() => expect(tabs).toBeEnabled());
+  fireEvent.click(tabs);
+  await waitFor(() => expect(tabs).toBeChecked());
+  fireEvent.click(screen.getByRole("button", { name: "Back to settings" }));
+  expect(await screen.findByText("Open tabs on")).toBeInTheDocument();
+  fireEvent.click(
+    screen.getByRole("button", { name: /Search more of this browser/ })
+  );
+  const reading = screen.getByRole("switch", { name: "Reading List" });
+  await waitFor(() => expect(reading).toBeEnabled());
+  fireEvent.click(reading);
+  await waitFor(() => expect(reading).toBeChecked());
+  fireEvent.click(screen.getByRole("button", { name: "Back to settings" }));
+  expect(
+    await screen.findByText("Tabs and Reading List on")
+  ).toBeInTheDocument();
+});
+
 test("manually syncs all history and bookmarks from the header", async () => {
   (readLocalPageCounts as jest.Mock).mockResolvedValue({
     history: 4,

@@ -61,6 +61,7 @@ export interface UserStateShape {
   searchNotice: string | null;
   searchDurationMs: number | null;
   searchStartedAt?: number | null;
+  submittedQuery?: string;
 }
 
 export type UserAction = {

@@ -1,0 +1,25 @@
+[
+  ["https://WWW.Example.com/", "https://www.example.com/"],
+  [
+    " HTTPS://Example.com:443/guide///?utm_source=a&gclid=42#top ",
+    "https://example.com/guide"
+  ],
+  [
+    "https://example.com?b=2&a=3&a=1&blank=&FBCLID=abc",
+    "https://example.com/?a=1&a=3&b=2&blank="
+  ],
+  [
+    "http://example.org:8080/Path/?q=one%20two&ref_src=x",
+    "http://example.org:8080/Path?q=one+two"
+  ],
+  [
+    "https://example.org:80/page?mc_eid=1&tag=~*#fragment",
+    "https://example.org/page?tag=~%2A"
+  ],
+  ["https://example.com/?utm_campaign=launch", "https://example.com/"],
+  ["https://example.com/?id=2", "https://example.com/?id=2"],
+  ["https://example.com/?id=3", "https://example.com/?id=3"],
+  ["file:///private/guide.pdf", ""],
+  ["chrome://settings", ""],
+  ["not a URL", ""]
+]

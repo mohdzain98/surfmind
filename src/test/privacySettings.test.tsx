@@ -170,7 +170,7 @@ test("explains on-device content filtering and links to policy details", () => {
 
   expect(screen.getByText("Content filtering")).toBeInTheDocument();
   expect(
-    screen.getByText(/flagged pages are never sent to our servers/i)
+    screen.getByText(/excludes flagged pages from sync/i)
   ).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Learn more" })).toHaveAttribute(
     "href",
