@@ -52,6 +52,7 @@ import {
 } from "../services/privacy";
 import {
   LEGACY_UPDATE_VERSIONS,
+  LOCAL_SOURCES_NEW_KEY,
   UPDATE_PREVIOUS_VERSION_KEY,
   UPDATE_VERSION_KEY,
 } from "../services/updateVersion";
@@ -171,7 +172,10 @@ const Popup = (props: PopupProps) => {
   }, [head, setState]);
 
   const handleShowUpdate = async () => {
-    await chrome.storage.local.set({ [UPDATE_VERSION_KEY]: updateVersion });
+    await chrome.storage.local.set({
+      [UPDATE_VERSION_KEY]: updateVersion,
+      ...(state.localSourcesNew ? { [LOCAL_SOURCES_NEW_KEY]: true } : {}),
+    });
     await chrome.storage.local.remove([
       UPDATE_PREVIOUS_VERSION_KEY,
       ...LEGACY_UPDATE_VERSIONS.map(({ key }) => key),
@@ -271,10 +275,19 @@ const Popup = (props: PopupProps) => {
     }
   };
 
-  const handleOpenSyncFromUpdate = async () => {
+  const handleOpenLocalSources = () => {
+    setSettingsView("local");
+    if (state.localSourcesNew) {
+      setState({ localSourcesNew: false });
+      void chrome.storage.local.remove(LOCAL_SOURCES_NEW_KEY);
+    }
+  };
+
+  const handleOpenSettingsFromUpdate = async (page: "sync" | "local") => {
     await handleShowUpdate();
     handleTabChange("settings");
-    setSettingsView("sync");
+    if (page === "local") handleOpenLocalSources();
+    else setSettingsView("sync");
   };
 
   const handleSearchInBookmarkFolder = (folder: string) => {
@@ -451,6 +464,7 @@ const Popup = (props: PopupProps) => {
       userId: nextUserId,
       updateFlag: true,
       updateNotice: null,
+      localSourcesNew: false,
       updateReady: true,
       syncing: false,
       step: null,
@@ -602,7 +616,7 @@ const Popup = (props: PopupProps) => {
         severity="major"
         version={updateVersion}
         handleShowUpdate={handleShowUpdate}
-        handleOpenSync={handleOpenSyncFromUpdate}
+        handleOpenSettings={handleOpenSettingsFromUpdate}
       />
     );
   }
@@ -702,7 +716,7 @@ const Popup = (props: PopupProps) => {
           </button>
           <button
             type="button"
-            className={`settings-button ${activeTab === "settings" ? "is-active" : ""}`}
+            className={`settings-button position-relative ${activeTab === "settings" ? "is-active" : ""}`}
             onClick={() => {
               setShowSaved(false);
               handleSettingsToggle();
@@ -713,6 +727,9 @@ const Popup = (props: PopupProps) => {
             title={activeTab === "settings" ? "Return to search" : "Settings"}
           >
             <Settings size={18} aria-hidden="true" />
+            {state.localSourcesNew && activeTab !== "settings" ? (
+              <span className="saved-new-badge">NEW</span>
+            ) : null}
           </button>
         </div>
       </div>
@@ -807,7 +824,8 @@ const Popup = (props: PopupProps) => {
                   onOpenSync={() => setSettingsView("sync")}
                   onOpenHistory={() => setSettingsView("history")}
                   onOpenBookmarks={() => setSettingsView("bookmarks")}
-                  onOpenLocalSources={() => setSettingsView("local")}
+                  onOpenLocalSources={handleOpenLocalSources}
+                  localSourcesNew={state.localSourcesNew}
                   onOpenFastMode={() => setSettingsView("fast")}
                   onOpenPrivacy={() => setSettingsView("privacy")}
                   pageCounts={pageCounts}

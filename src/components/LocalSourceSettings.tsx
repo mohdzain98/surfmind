@@ -43,7 +43,13 @@ const useLocalSourceState = () => {
   return { options, enabled, setEnabled, message, setMessage };
 };
 
-export const LocalSourceTile = ({ onOpen }: { onOpen: () => void }) => {
+export const LocalSourceTile = ({
+  onOpen,
+  isNew,
+}: {
+  onOpen: () => void;
+  isNew?: boolean;
+}) => {
   const { options, enabled, message } = useLocalSourceState();
   if (!chrome.permissions || !options.length) return null;
   const active = options.filter(({ id }) => enabled?.[id]);
@@ -63,7 +69,10 @@ export const LocalSourceTile = ({ onOpen }: { onOpen: () => void }) => {
         <Monitor size={18} />
       </span>
       <span className="settings-tile-copy">
-        <strong>Search more of this browser</strong>
+        <strong>
+          Search More of This Browser
+          {isNew ? <span className="local-source-new">NEW</span> : null}
+        </strong>
         <small>{summary}</small>
       </span>
       <ChevronRight
@@ -103,7 +112,7 @@ const LocalSourceSettings = () => {
       aria-labelledby="local-sources-title"
     >
       <div className="fast-mode-settings-heading">
-        <h2 id="local-sources-title">Search more of this browser</h2>
+        <h2 id="local-sources-title">Search More of This Browser</h2>
         <p>
           Every search checks these sources on this device. Local matches stay
           here.

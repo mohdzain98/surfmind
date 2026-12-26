@@ -46,6 +46,7 @@ export interface UserStateShape {
   updateNotice: UpdateNotice;
   updateReady: boolean;
   updateVersion: string;
+  localSourcesNew?: boolean;
   syncing: boolean;
   format: Record<string, any> | null;
   step: SearchStep | null;

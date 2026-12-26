@@ -31,6 +31,7 @@ interface SettingsHomeProps {
   onOpenHistory: () => void;
   onOpenBookmarks: () => void;
   onOpenLocalSources: () => void;
+  localSourcesNew?: boolean;
   onOpenFastMode: () => void;
   onOpenPrivacy: () => void;
   pageCounts?: PageCountsState;
@@ -41,6 +42,7 @@ const SettingsHome = ({
   onOpenHistory,
   onOpenBookmarks,
   onOpenLocalSources,
+  localSourcesNew,
   onOpenFastMode,
   onOpenPrivacy,
   pageCounts,
@@ -284,7 +286,7 @@ const SettingsHome = ({
           />
         </button>
 
-        <LocalSourceTile onOpen={onOpenLocalSources} />
+        <LocalSourceTile onOpen={onOpenLocalSources} isNew={localSourcesNew} />
 
         <button type="button" className="settings-tile" onClick={onOpenPrivacy}>
           <span className="settings-tile-icon is-privacy" aria-hidden="true">

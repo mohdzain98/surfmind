@@ -890,6 +890,18 @@
   line-height: 1;
 }
 
+.local-source-new {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.12rem 0.3rem;
+  border-radius: 0.25rem;
+  background: #dc3545;
+  color: white;
+  font-size: 0.55rem;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+
 .search-composer {
   position: relative;
   width: 100%;
