@@ -328,13 +328,15 @@ test("renders server cards before local lookup and switches tabs without opening
     { title: "Notes", url },
   ]);
   let finishDownloads!: (files: unknown[]) => void;
-  (chrome.downloads.search as jest.Mock).mockImplementation(async (options) =>
-    options.query
-      ? []
-      : new Promise((resolve) => {
+  (chrome.downloads.search as jest.Mock)
+    .mockResolvedValueOnce([])
+    .mockResolvedValueOnce([])
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
           finishDownloads = resolve;
         })
-  );
+    );
   mockSearchStreamQueue([
     createSseResponse([
       {

@@ -11,14 +11,37 @@ export const queryTerms = (query: string) =>
     (term) => !stopwords.has(term)
   );
 
+const numberWords =
+  "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(
+    " "
+  );
+
+const normalizeNumber = (word: string) => {
+  const number = numberWords.indexOf(word);
+  return number < 0 ? word : String(number);
+};
+
 const score = (row: LocalResult, terms: string[], now: number) => {
   const title = row.title.toLowerCase();
+  const words = title.match(/[\p{L}]+|\p{N}+/gu) ?? [];
+  const compactTitle = words.join("");
+  const downloadHost =
+    row.source === "downloads" && row.meta.downloadUrl
+      ? new URL(row.meta.downloadUrl).hostname
+      : "";
   const path =
     row.source === "downloads" ? "" : new URL(row.url).pathname.toLowerCase();
   let weight = 0;
   for (const term of terms) {
-    if (title.includes(term)) weight += 4;
-    else if (row.domain.includes(term)) weight += 2;
+    const normalized = normalizeNumber(term);
+    const isNumber = /^\d+$/.test(normalized);
+    const titleMatch = isNumber
+      ? words.some((word) => normalizeNumber(word) === normalized)
+      : title.includes(term);
+    if (titleMatch) weight += 4;
+    else if (term.length >= 4 && compactTitle.includes(term)) weight += 3;
+    else if (row.domain.includes(term) || downloadHost.includes(term))
+      weight += 2;
     else if (path.includes(term)) weight += 1;
     else return 0;
   }

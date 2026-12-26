@@ -176,6 +176,33 @@ test("excludes private and internal tabs and restores only eligible closed tabs"
   expect(chrome.sessions.restore).toHaveBeenCalledWith("closed");
 });
 
+test("Reading List matches joined words and number names without confusing 3 and 13", async () => {
+  const title =
+    "I Took 12 Data Science Courses For 3 Months - Here's What I Wish I Knew Earlier";
+  const url = "https://towardsdatascience.com/article";
+  const entry = {
+    title,
+    url,
+    creationTime: 1,
+    lastUpdateTime: 2,
+    hasBeenRead: false,
+  };
+  (chrome.readingList.query as jest.Mock).mockResolvedValue([
+    entry,
+    {
+      ...entry,
+      title: title.replace("3 Months", "13 Months"),
+      url: url + "-other",
+    },
+  ]);
+  const matches = await search(
+    "i took 12 datascience courses in three months?"
+  );
+  expect(matches.map((row) => row.title)).toEqual([title]);
+  expect(await search("datascience courses in four months")).toEqual([]);
+  expect(await search("in for the")).toEqual([]);
+});
+
 test("Reading List filters unread entries and opens a new tab without changing read state", async () => {
   const entry = {
     creationTime: 1,
@@ -223,6 +250,30 @@ test("blocks a download from a flagged host even when its referring page is safe
     JSON.stringify((chrome.runtime.sendMessage as jest.Mock).mock.calls)
   ).not.toContain("guide.pdf");
   expect(chrome.storage.local.get).toHaveBeenCalledWith("localSources");
+});
+
+test("finds a download by its referring domain even when Chrome only matches the CDN", async () => {
+  const file = {
+    id: 4,
+    state: "complete",
+    danger: "safe",
+    filename: "/private/report.pdf",
+    url: "https://cdn.example/report.pdf",
+    referrer: "https://publisher.org/article",
+  };
+  (chrome.downloads.search as jest.Mock).mockImplementation(
+    async ({ query }) => (query?.includes("publisher") ? [] : [file])
+  );
+  expect((await search("publisher report")).map((row) => row.title)).toEqual([
+    "report.pdf",
+  ]);
+  expect((await search("cdn report")).map((row) => row.title)).toEqual([
+    "report.pdf",
+  ]);
+  expect(chrome.downloads.search).toHaveBeenLastCalledWith({
+    limit: 99,
+    orderBy: ["-startTime"],
+  });
 });
 
 test("downloads expose only basenames, suppress unsafe files and reveal existing files only", async () => {

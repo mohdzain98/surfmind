@@ -2,12 +2,24 @@ import { matchLocalRows } from "./localMatching";
 import { normalizeUrl, webUrl } from "./normalizeUrl";
 import type { LocalResult, LocalSearchOptions } from "./localSources";
 
-export const readDownloads = async (terms?: string[]) => {
+const scanLimit = 100;
+
+export const readDownloads = async (terms?: string[], signal?: AbortSignal) => {
   const files = await chrome.downloads.search({
     ...(terms ? { query: terms } : {}),
     orderBy: ["-startTime"],
-    limit: 100,
+    limit: scanLimit,
   });
+  // Chrome's keyword search ignores the referring site. Use the remaining
+  // scan budget to check recent downloads for matches on that domain.
+  if (terms && !signal?.aborted && files.length < scanLimit) {
+    const recent = await chrome.downloads.search({
+      orderBy: ["-startTime"],
+      limit: scanLimit - files.length,
+    });
+    const ids = new Set(files.map((file) => file.id));
+    files.push(...recent.filter((file) => !ids.has(file.id)));
+  }
   return files.flatMap<LocalResult>((file) => {
     if (file.incognito || file.state !== "complete" || file.danger !== "safe")
       return [];
@@ -44,7 +56,7 @@ export const searchDownloads = async (
   terms: string[],
   options: LocalSearchOptions
 ) => {
-  const rows = await readDownloads(terms);
+  const rows = await readDownloads(terms, options.signal);
   if (options.signal.aborted) return [];
   return matchLocalRows(rows, terms, options);
 };
