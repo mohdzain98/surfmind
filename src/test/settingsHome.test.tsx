@@ -1,5 +1,12 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import SettingsHome from "../components/SettingsHome";
+import LocalSourceSettings from "../components/LocalSourceSettings";
 import { buildPageSyncCoverage } from "../services/pageCounts";
 
 beforeEach(() => {
@@ -43,6 +50,49 @@ beforeEach(() => {
   } as unknown as typeof chrome;
 });
 
+test("offers only supported local sources and handles denial and revocation", async () => {
+  const request = jest
+    .fn()
+    .mockResolvedValueOnce(false)
+    .mockImplementation(async () => {
+      Object.assign(chrome, { downloads: { search: jest.fn() } });
+      return true;
+    });
+  const onRemoved = { addListener: jest.fn(), removeListener: jest.fn() };
+  const stored: Record<string, unknown> = {};
+  Object.assign(chrome, {
+    permissions: {
+      request,
+      contains: jest.fn().mockResolvedValue(true),
+      onRemoved,
+    },
+    runtime: { getManifest: () => ({ optional_permissions: ["downloads"] }) },
+  });
+  (chrome.storage.local.get as jest.Mock).mockResolvedValue(stored);
+  (chrome.storage.local.set as jest.Mock).mockImplementation(async (values) => {
+    Object.assign(stored, values);
+  });
+  const { unmount } = render(<LocalSourceSettings />);
+  const downloads = screen.getByRole("switch", { name: "Downloads" });
+  await waitFor(() => expect(downloads).toBeEnabled());
+  expect(screen.queryByRole("switch", { name: "Reading List" })).toBeNull();
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.click(downloads);
+  expect(request).toHaveBeenCalledWith({ permissions: ["downloads"] });
+  expect(await screen.findByText(/Permission declined/)).toBeInTheDocument();
+  expect(downloads).not.toBeChecked();
+  fireEvent.click(downloads);
+  await waitFor(() => expect(downloads).toBeChecked());
+  unmount();
+  render(<LocalSourceSettings />);
+  await waitFor(() =>
+    expect(screen.getByRole("switch", { name: "Downloads" })).toBeChecked()
+  );
+  const revoke = onRemoved.addListener.mock.calls[1][0];
+  act(() => revoke({ permissions: ["downloads"] }));
+  expect(screen.getByRole("switch", { name: "Downloads" })).not.toBeChecked();
+});
+
 test("shows sync first, rate last, and stored summaries", async () => {
   (chrome.storage.local.get as jest.Mock).mockResolvedValue({
     crossBrowserSyncStatus: { isLinked: true, browserCount: 2 },
@@ -56,6 +106,7 @@ test("shows sync first, rate last, and stored summaries", async () => {
       onOpenSync={jest.fn()}
       onOpenHistory={jest.fn()}
       onOpenBookmarks={jest.fn()}
+      onOpenLocalSources={jest.fn()}
       onOpenFastMode={jest.fn()}
       onOpenPrivacy={jest.fn()}
     />
@@ -98,6 +149,7 @@ test("opens the Web Store review page without changing prompt state", async () =
       onOpenSync={jest.fn()}
       onOpenHistory={jest.fn()}
       onOpenBookmarks={jest.fn()}
+      onOpenLocalSources={jest.fn()}
       onOpenFastMode={jest.fn()}
       onOpenPrivacy={jest.fn()}
     />
@@ -131,6 +183,7 @@ test("shows local and persisted counts for the current browser", async () => {
       onOpenSync={jest.fn()}
       onOpenHistory={jest.fn()}
       onOpenBookmarks={jest.fn()}
+      onOpenLocalSources={jest.fn()}
       onOpenFastMode={jest.fn()}
       onOpenPrivacy={jest.fn()}
       pageCounts={{
@@ -174,6 +227,7 @@ test("shows when linked browsers filled the shared account capacity", () => {
       onOpenSync={jest.fn()}
       onOpenHistory={jest.fn()}
       onOpenBookmarks={jest.fn()}
+      onOpenLocalSources={jest.fn()}
       onOpenFastMode={jest.fn()}
       onOpenPrivacy={jest.fn()}
       pageCounts={{
@@ -209,6 +263,7 @@ test("always shows shared totals when cross-browser sync is linked", async () =>
       onOpenSync={jest.fn()}
       onOpenHistory={jest.fn()}
       onOpenBookmarks={jest.fn()}
+      onOpenLocalSources={jest.fn()}
       onOpenFastMode={jest.fn()}
       onOpenPrivacy={jest.fn()}
       pageCounts={{

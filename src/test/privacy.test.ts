@@ -1,4 +1,5 @@
 import { initializeUserId } from "../components/UserId";
+import { readLocalSourcePreferences } from "../services/localSourcePermissions";
 import {
   clearAllDataLocal,
   clearHistoryLocal,
@@ -94,7 +95,19 @@ test("clears only local history inside the selected range", async () => {
 });
 
 test("full local clear regenerates a fresh browser identity", async () => {
+  const stored = {
+    localSources: { tabs: true, readingList: true, downloads: true },
+  };
+  (chrome.storage.local.get as jest.Mock).mockResolvedValue(stored);
+  (chrome.storage.local.clear as jest.Mock).mockImplementation(async () => {
+    (chrome.storage.local.get as jest.Mock).mockResolvedValue({});
+  });
   await expect(clearAllDataLocal()).resolves.toBe("new-browser-uuid");
+  expect(await readLocalSourcePreferences()).toEqual({
+    tabs: false,
+    readingList: false,
+    downloads: false,
+  });
 
   expect(chrome.storage.local.clear).toHaveBeenCalledTimes(1);
   expect(initializeUserId).toHaveBeenCalledTimes(1);

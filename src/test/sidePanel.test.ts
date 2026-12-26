@@ -21,6 +21,13 @@ test("uses the Chrome side panel as the only toolbar UI", () => {
   ]);
 });
 
+test("keeps local search permissions optional on install and upgrade", () => {
+  for (const permission of ["tabs", "sessions", "readingList", "downloads"]) {
+    expect(manifest.optional_permissions).toContain(permission);
+    expect(manifest.permissions).not.toContain(permission);
+  }
+});
+
 test("does not parse the extension manifest as a PWA manifest", () => {
   expect(extensionPage).not.toMatch(/rel=["']manifest["']/i);
 });

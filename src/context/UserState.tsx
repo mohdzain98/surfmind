@@ -27,6 +27,8 @@ import {
 import { normalizeFastResults } from "../services/fastSearch";
 import {
   LEGACY_UPDATE_VERSIONS,
+  LOCAL_SOURCES_NEW_KEY,
+  LOCAL_SOURCES_VERSION,
   UPDATE_PREVIOUS_VERSION_KEY,
   UPDATE_VERSION_KEY,
   getStoredUpdateVersion,
@@ -163,6 +165,7 @@ const UserState = ({ children }: { children?: ReactNode }) => {
     async (host?: string) => {
       const currentVersion = chrome.runtime.getManifest().version;
       const updateDefaults = {
+        [LOCAL_SOURCES_NEW_KEY]: false,
         [UPDATE_VERSION_KEY]: "",
         [UPDATE_PREVIOUS_VERSION_KEY]: "",
         ...Object.fromEntries(
@@ -198,6 +201,10 @@ const UserState = ({ children }: { children?: ReactNode }) => {
         updateNotice,
         updateReady: true,
         updateVersion: currentVersion,
+        localSourcesNew:
+          currentVersion === LOCAL_SOURCES_VERSION &&
+          (updateNotice !== null ||
+            storedUpdate[LOCAL_SOURCES_NEW_KEY] === true),
         ...fastModePreferences,
       });
       await pendingSync;
@@ -260,6 +267,7 @@ const UserState = ({ children }: { children?: ReactNode }) => {
         searchNotice: null,
         searchDurationMs: null,
         searchStartedAt: performance.now(),
+        submittedQuery: query,
       });
 
       try {
