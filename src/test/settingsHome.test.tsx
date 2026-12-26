@@ -54,7 +54,10 @@ test("offers only supported local sources and handles denial and revocation", as
   const request = jest
     .fn()
     .mockResolvedValueOnce(false)
-    .mockResolvedValue(true);
+    .mockImplementation(async () => {
+      Object.assign(chrome, { downloads: { search: jest.fn() } });
+      return true;
+    });
   const onRemoved = { addListener: jest.fn(), removeListener: jest.fn() };
   const stored: Record<string, unknown> = {};
   Object.assign(chrome, {
@@ -63,7 +66,7 @@ test("offers only supported local sources and handles denial and revocation", as
       contains: jest.fn().mockResolvedValue(true),
       onRemoved,
     },
-    downloads: { search: jest.fn() },
+    runtime: { getManifest: () => ({ optional_permissions: ["downloads"] }) },
   });
   (chrome.storage.local.get as jest.Mock).mockResolvedValue(stored);
   (chrome.storage.local.set as jest.Mock).mockImplementation(async (values) => {
@@ -75,6 +78,7 @@ test("offers only supported local sources and handles denial and revocation", as
   expect(screen.queryByRole("switch", { name: "Reading List" })).toBeNull();
   expect(request).not.toHaveBeenCalled();
   fireEvent.click(downloads);
+  expect(request).toHaveBeenCalledWith({ permissions: ["downloads"] });
   expect(await screen.findByText(/Permission declined/)).toBeInTheDocument();
   expect(downloads).not.toBeChecked();
   fireEvent.click(downloads);

@@ -1,7 +1,7 @@
 import {
   isLocalSourceAvailable,
   readLocalSourcePreferences,
-  supportsLocalSource,
+  canRequestLocalSource,
   type LocalSourceId,
 } from "./localSourcePermissions";
 import { searchTabs, focusTab, readOpenTabs } from "./localTabs";
@@ -68,7 +68,7 @@ const sourceOptions = [
 ] as const;
 
 export const getSupportedSourceOptions = () =>
-  sourceOptions.filter(({ id }) => supportsLocalSource(id));
+  sourceOptions.filter(({ id }) => canRequestLocalSource(id));
 
 const adapters: LocalSource[] = [
   {

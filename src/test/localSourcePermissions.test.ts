@@ -1,4 +1,5 @@
 import {
+  canRequestLocalSource,
   getEnabledLocalSources,
   setLocalSourcesEnabled,
   watchLocalSourceRevocations,
@@ -19,6 +20,26 @@ beforeEach(() => {
     },
   } as unknown as typeof chrome;
 });
+
+test.each([
+  ["Chrome/119.0", false],
+  ["Chrome/120.0", true],
+  ["Chrome/140.0 Edg/140.0", false],
+] as const)(
+  "checks Reading List support before permission on %s",
+  (agent, expected) => {
+    const version = jest
+      .spyOn(navigator, "userAgent", "get")
+      .mockReturnValue(agent);
+    Object.assign(chrome, {
+      runtime: {
+        getManifest: () => ({ optional_permissions: ["readingList"] }),
+      },
+    });
+    expect(canRequestLocalSource("readingList")).toBe(expected);
+    version.mockRestore();
+  }
+);
 
 test("defaults to off even when the browser already granted access", async () => {
   expect(await getEnabledLocalSources()).toEqual({

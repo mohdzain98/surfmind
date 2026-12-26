@@ -1,3 +1,5 @@
+import { BROWSER_TARGET } from "./storeConfig";
+
 export type LocalSourceId = "tabs" | "readingList" | "downloads";
 export type LocalSourcePreferences = Record<LocalSourceId, boolean>;
 
@@ -19,6 +21,22 @@ export const supportsLocalSource = (source: LocalSourceId): boolean => {
     case "downloads":
       return typeof chrome.downloads?.search === "function";
   }
+};
+
+// Optional APIs can be absent until the user grants access. Check the
+// manifest for the Settings controls, then check the API before using it.
+export const canRequestLocalSource = (source: LocalSourceId): boolean => {
+  if (supportsLocalSource(source)) return true;
+  const optional = chrome.runtime?.getManifest?.().optional_permissions;
+  if (!optional?.includes(source)) return false;
+  if (source === "downloads") return true;
+  const version = navigator.userAgent.match(/Chrome\/(\d+)/);
+  return (
+    source === "readingList" &&
+    BROWSER_TARGET === "chrome" &&
+    !navigator.userAgent.includes("Edg/") &&
+    Number(version?.[1]) >= 120
+  );
 };
 
 // Recent sessions are an optional part of tab search on supported browsers.
@@ -59,14 +77,14 @@ export const setLocalSourcesEnabled = async (
   selected: LocalSourceId[],
   enabled: boolean
 ): Promise<boolean> => {
-  const supported = enabled ? selected.filter(supportsLocalSource) : selected;
+  const supported = enabled ? selected.filter(canRequestLocalSource) : selected;
   if (!supported.length) return false;
   // The permission call must run in the click handler before any storage reads.
   if (enabled) {
     const granted = await chrome.permissions.request({
       permissions: supported.flatMap(requiredPermissions),
     });
-    if (!granted) return false;
+    if (!granted || !supported.every(supportsLocalSource)) return false;
   }
   const localSources = await readLocalSourcePreferences();
   for (const source of supported) localSources[source] = enabled;
