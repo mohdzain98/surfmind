@@ -1,6 +1,6 @@
-<h1 align="center">SurfMind - Smarter Browsing</h1>
+<h1>SurfMind - Smarter Browsing</h1>
 
-<p align="center">
+<p>
   <a href="https://github.com/mohdzain98/surfmind/releases">
     <img src="https://img.shields.io/github/v/release/mohdzain98/surfmind?sort=date&amp;color=blue" alt="version"/>
   </a>
