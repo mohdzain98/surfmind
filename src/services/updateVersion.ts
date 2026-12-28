@@ -1,5 +1,7 @@
 export const UPDATE_VERSION_KEY = "sm-last-seen-version";
 export const UPDATE_PREVIOUS_VERSION_KEY = "sm-update-previous-version";
+export const LOCAL_SOURCES_VERSION = "1.120.0";
+export const LOCAL_SOURCES_NEW_KEY = "sm-local-sources-new";
 
 export const LEGACY_UPDATE_VERSIONS: Array<{ key: string; version: string }> = [
   { key: "sm-update-flag-v1.76", version: "1.76.0" },
@@ -7,7 +9,12 @@ export const LEGACY_UPDATE_VERSIONS: Array<{ key: string; version: string }> = [
   { key: "sm-update-flag-v1.7", version: "1.7.0" },
 ];
 
-const FULL_PAGE_UPDATE_VERSIONS = new Set(["1.80.0", "1.90.0", "1.100.0"]);
+const FULL_PAGE_UPDATE_VERSIONS = new Set([
+  "1.80.0",
+  "1.90.0",
+  "1.100.0",
+  LOCAL_SOURCES_VERSION,
+]);
 const BANNER_UPDATE_VERSIONS = new Set(["1.80.4"]);
 
 interface ParsedVersion {

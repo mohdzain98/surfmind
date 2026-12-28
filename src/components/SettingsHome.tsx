@@ -9,6 +9,7 @@ import {
   Zap,
 } from "lucide-react";
 import { STORE_REVIEW_URL } from "../services/ratePrompt";
+import { LocalSourceTile } from "./LocalSourceSettings";
 import { readBookmarkFolders } from "../services/bookmarkFolders";
 import { countSavedHistoryPages } from "../services/pageCounts";
 import {
@@ -29,6 +30,8 @@ interface SettingsHomeProps {
   onOpenSync: () => void;
   onOpenHistory: () => void;
   onOpenBookmarks: () => void;
+  onOpenLocalSources: () => void;
+  localSourcesNew?: boolean;
   onOpenFastMode: () => void;
   onOpenPrivacy: () => void;
   pageCounts?: PageCountsState;
@@ -38,6 +41,8 @@ const SettingsHome = ({
   onOpenSync,
   onOpenHistory,
   onOpenBookmarks,
+  onOpenLocalSources,
+  localSourcesNew,
   onOpenFastMode,
   onOpenPrivacy,
   pageCounts,
@@ -280,6 +285,8 @@ const SettingsHome = ({
             aria-hidden="true"
           />
         </button>
+
+        <LocalSourceTile onOpen={onOpenLocalSources} isNew={localSourcesNew} />
 
         <button type="button" className="settings-tile" onClick={onOpenPrivacy}>
           <span className="settings-tile-icon is-privacy" aria-hidden="true">

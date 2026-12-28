@@ -151,8 +151,9 @@ const PrivacySettings = ({
         <div>
           <h3>Content filtering</h3>
           <p>
-            SurfMind skips known adult and malicious sites. Checks run on your
-            device, and flagged pages are never sent to our servers.{" "}
+            SurfMind checks pages on your device. It skips known adult and
+            malicious sites in local results and excludes flagged pages from
+            sync.{" "}
             <a
               href={`${PRIVACY_POLICY_URL}#content-filtering`}
               target="_blank"
@@ -186,7 +187,10 @@ const PrivacySettings = ({
       <div className="privacy-action privacy-action-all">
         <div>
           <h3>Clear All Data</h3>
-          <p>Removes history, bookmarks, saved links, and recent searches.</p>
+          <p>
+            Removes history, bookmarks, saved links, and recent searches. Turns
+            off optional search sources on this browser.
+          </p>
         </div>
         <button
           type="button"

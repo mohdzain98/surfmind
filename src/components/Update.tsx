@@ -1,5 +1,9 @@
 import {
   ArrowRight,
+  AppWindow,
+  BookOpen,
+  Download,
+  Monitor,
   Clock3,
   FolderSearch,
   Laptop,
@@ -15,6 +19,8 @@ import {
   Zap,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { LOCAL_SOURCES_VERSION } from "../services/updateVersion";
+import { getSupportedSourceOptions } from "../services/localSources";
 
 interface Highlight {
   Icon: LucideIcon;
@@ -97,6 +103,21 @@ const FAST_MODE_HIGHLIGHTS: Highlight[] = [
   },
 ];
 
+const LOCAL_SOURCE_HIGHLIGHTS = {
+  tabs: {
+    Icon: AppWindow,
+    description: "Switch to a matching tab or restore one you recently closed.",
+  },
+  readingList: {
+    Icon: BookOpen,
+    description: "Find saved pages and see which ones you haven’t read yet.",
+  },
+  downloads: {
+    Icon: Download,
+    description: "Search by file name or site and show the file in its folder.",
+  },
+};
+
 const MINOR_UPDATE_CONTENT: Record<
   string,
   { title: string; description: string }
@@ -122,39 +143,48 @@ interface UpdateProps {
   severity?: "major" | "minor";
   version?: string;
   handleShowUpdate: () => void;
-  handleOpenSync?: () => void;
+  handleOpenSettings?: (page: "sync" | "local") => void;
 }
 
 const Update = ({
   severity = "minor",
   version,
   handleShowUpdate,
-  handleOpenSync,
+  handleOpenSettings,
 }: UpdateProps) => {
   if (severity === "major") {
     const isLinkedBrowserUpdate = version === "1.90.0";
-    const isFastModeUpdate = version === "1.100.0";
-    const highlights = isFastModeUpdate
-      ? FAST_MODE_HIGHLIGHTS
-      : isLinkedBrowserUpdate
-        ? LINKED_BROWSER_HIGHLIGHTS
-        : MAJOR_HIGHLIGHTS;
-    const eyebrow = isFastModeUpdate
-      ? "New: Fast Mode"
-      : isLinkedBrowserUpdate
-        ? "Cross-browser search, made clearer"
-        : "Meet the new SurfMind";
-    const title = isFastModeUpdate
-      ? "Choose how SurfMind responds."
-      : isLinkedBrowserUpdate
-        ? "Know which browser found it."
-        : "SurfMind, reimagined.";
-    const intro = isFastModeUpdate
-      ? "Use Fast Mode when you want matching pages immediately, or Standard Mode when you want SurfMind to write a sourced answer."
-      : isLinkedBrowserUpdate
-        ? "Give linked browsers recognizable names and see exactly where cross-browser search results came from."
-        : "Your browsing assistant has moved from a popup into a persistent, smarter side panel.";
-    const TakeoverIcon = isFastModeUpdate ? Zap : Sparkles;
+    const isLocalUpdate = version === LOCAL_SOURCES_VERSION;
+    let highlights = MAJOR_HIGHLIGHTS;
+    let eyebrow = "Meet the new SurfMind";
+    let title = "SurfMind, reimagined.";
+    let intro =
+      "Your browsing assistant has moved from a popup into a persistent, smarter side panel.";
+    let TakeoverIcon = Sparkles;
+    if (isLocalUpdate) {
+      highlights = getSupportedSourceOptions().map(({ id, label }) => ({
+        title: label,
+        ...LOCAL_SOURCE_HIGHLIGHTS[id],
+      }));
+      eyebrow = "New in SurfMind";
+      title = "Search More of This Browser";
+      intro =
+        "Choose your sources in Settings. Every search shows local matches under “On this browser.”";
+      TakeoverIcon = Monitor;
+    } else if (version === "1.100.0") {
+      highlights = FAST_MODE_HIGHLIGHTS;
+      eyebrow = "New: Fast Mode";
+      title = "Choose how SurfMind responds.";
+      intro =
+        "Use Fast Mode when you want matching pages immediately, or Standard Mode when you want SurfMind to write a sourced answer.";
+      TakeoverIcon = Zap;
+    } else if (isLinkedBrowserUpdate) {
+      highlights = LINKED_BROWSER_HIGHLIGHTS;
+      eyebrow = "Cross-browser search, made clearer";
+      title = "Know which browser found it.";
+      intro =
+        "Give linked browsers recognizable names and see exactly where cross-browser search results came from.";
+    }
     return (
       <main className="update-takeover" aria-labelledby="major-update-title">
         <section className="update-takeover-card">
@@ -205,11 +235,21 @@ const Update = ({
               Let&apos;s Surf
               <ArrowRight size={16} aria-hidden="true" />
             </button>
+            {isLocalUpdate ? (
+              <button
+                type="button"
+                className="btn update-cta update-cta-secondary"
+                onClick={() => handleOpenSettings?.("local")}
+              >
+                <Monitor size={15} aria-hidden="true" />
+                Choose sources
+              </button>
+            ) : null}
             {isLinkedBrowserUpdate ? (
               <button
                 type="button"
                 className="btn update-cta update-cta-secondary"
-                onClick={handleOpenSync}
+                onClick={() => handleOpenSettings?.("sync")}
               >
                 <Link2 size={15} aria-hidden="true" />
                 Set up sync
