@@ -13,7 +13,8 @@ const LocalBadges = ({ rows }: { rows: LocalResult[] }) => {
   const switchTab = async (row: LocalResult) => {
     try {
       await openLocalResult(row);
-    } catch {
+    } catch (err) {
+      console.warn("Failed to open local tab:", err);
       setTabUnavailable(true);
     }
   };

@@ -7,7 +7,8 @@ const MINOR_UPDATE_CONTENT: Record<
   "1.110.0": {
     title: "Keep the links and searches you want",
     description:
-      "Star a result to keep it in Saved links, or pin a recent search to return to its answer and sources. Saved links sync across linked browsers.",
+      "Star a result to keep it in Saved links, or pin a recent search to " +
+      "return to its answer and sources. Saved links sync across linked browsers.",
   },
   "1.80.4": {
     title: "Search inside bookmark folders",

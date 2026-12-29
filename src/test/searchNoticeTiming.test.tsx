@@ -507,7 +507,7 @@ test("search never prompts to enable sources when they are off", async () => {
   expect(chrome.tabs.query).not.toHaveBeenCalled();
 });
 
-test("shows an actionable notice when Downloads lookup fails while keeping tab matches and server results", async () => {
+test("shows notice when Downloads lookup fails while keeping tabs and server results", async () => {
   enableLocalSearch();
   (chrome.downloads.search as jest.Mock).mockRejectedValue(
     new Error("Downloads unavailable")

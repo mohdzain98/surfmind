@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { openLocalResult, searchLocalSources } from "../services/localSources";
 import type { LocalResult } from "../services/localSourceTypes";
 import {
@@ -8,18 +8,14 @@ import {
 
 export const LOCAL_PAGE_SIZE = 5;
 
-export const useLocalSearch = (
+const useLocalSearchQuery = (
   query: string,
-  onMatchesChange: (found: boolean) => void
+  revision: number,
+  visibleCounts: Partial<Record<LocalSourceId, number>>,
+  onRevoke: () => void
 ) => {
   const [rows, setRows] = useState<LocalResult[]>([]);
   const [failedSources, setFailedSources] = useState<LocalSourceId[]>([]);
-  const [visibleCounts, setVisibleCounts] = useState<
-    Partial<Record<LocalSourceId, number>>
-  >({});
-  const [revision, setRevision] = useState(0);
-  const [message, setMessage] = useState("");
-  const refresh = () => setRevision((value) => value + 1);
 
   useEffect(() => {
     if (!chrome.permissions) return;
@@ -44,8 +40,9 @@ export const useLocalSearch = (
           setRows(results);
           setFailedSources(failed);
         }
-      } catch {
+      } catch (err) {
         if (!signal.aborted) {
+          console.warn("Local source search failed:", err);
           setRows([]);
           setFailedSources([]);
         }
@@ -56,13 +53,33 @@ export const useLocalSearch = (
       controller.abort();
       setRows([]);
       setFailedSources([]);
-      refresh();
+      onRevoke();
     });
     return () => {
       controller.abort();
       unsubscribe();
     };
-  }, [query, revision, visibleCounts]);
+  }, [query, revision, visibleCounts, onRevoke]);
+
+  return { rows, failedSources };
+};
+
+export const useLocalSearch = (
+  query: string,
+  onMatchesChange: (found: boolean) => void
+) => {
+  const [visibleCounts, setVisibleCounts] = useState<
+    Partial<Record<LocalSourceId, number>>
+  >({});
+  const [revision, setRevision] = useState(0);
+  const [message, setMessage] = useState("");
+  const refresh = useCallback(() => setRevision((value) => value + 1), []);
+  const { rows, failedSources } = useLocalSearchQuery(
+    query,
+    revision,
+    visibleCounts,
+    refresh
+  );
 
   const hasMatches = rows.length > 0;
   useEffect(() => {
@@ -81,7 +98,8 @@ export const useLocalSearch = (
     try {
       await openLocalResult(row);
       if (row.source === "tabs" && row.meta.closed) refresh();
-    } catch {
+    } catch (err) {
+      console.warn("Failed to open local result:", err);
       setMessage(
         row.source === "tabs"
           ? "This tab is no longer available."
