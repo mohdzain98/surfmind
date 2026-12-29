@@ -5,7 +5,6 @@ import {
   Download,
   Monitor,
   Clock3,
-  FolderSearch,
   Laptop,
   Link2,
   MessageSquareText,
@@ -14,13 +13,13 @@ import {
   SearchCheck,
   SlidersHorizontal,
   Sparkles,
-  Star,
   Trash2,
   Zap,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { LOCAL_SOURCES_VERSION } from "../services/updateVersion";
 import { getSupportedSourceOptions } from "../services/localSources";
+import UpdateBanner from "./UpdateBanner";
 
 interface Highlight {
   Icon: LucideIcon;
@@ -116,27 +115,6 @@ const LOCAL_SOURCE_HIGHLIGHTS = {
     Icon: Download,
     description: "Search by file name or site and show the file in its folder.",
   },
-};
-
-const MINOR_UPDATE_CONTENT: Record<
-  string,
-  { title: string; description: string }
-> = {
-  "1.110.0": {
-    title: "Keep the links and searches you want",
-    description:
-      "Star a result to keep it in Saved links, or pin a recent search to return to its answer and sources. Saved links sync across linked browsers.",
-  },
-  "1.80.4": {
-    title: "Search inside bookmark folders",
-    description:
-      "Choose any bookmark folder to search only that folder and its subfolders.",
-  },
-};
-
-const DEFAULT_MINOR_UPDATE = {
-  title: "SurfMind just got better",
-  description: "New improvements are ready for you.",
 };
 
 interface UpdateProps {
@@ -261,29 +239,7 @@ const Update = ({
     );
   }
 
-  const content =
-    (version ? MINOR_UPDATE_CONTENT[version] : undefined) ||
-    DEFAULT_MINOR_UPDATE;
-  const BannerIcon = version === "1.110.0" ? Star : FolderSearch;
-
-  return (
-    <aside className="update-banner" aria-label="What’s new">
-      <span className="update-banner-icon" aria-hidden="true">
-        <BannerIcon size={16} />
-      </span>
-      <div className="update-banner-content">
-        <span className="update-banner-label">NEW</span>
-        <strong>{content.title}</strong>
-        <p>{content.description}</p>
-      </div>
-      <button
-        type="button"
-        className="btn-close update-banner-close"
-        aria-label="Dismiss update"
-        onClick={handleShowUpdate}
-      />
-    </aside>
-  );
+  return <UpdateBanner version={version} onDismiss={handleShowUpdate} />;
 };
 
 export default Update;

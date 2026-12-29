@@ -1,10 +1,7 @@
 import type { SearchDoc } from "../types";
 import { isAllowedLocalRow } from "./localMatching";
-import {
-  getEnabledSources,
-  type LocalResult,
-  type LocalSource,
-} from "./localSources";
+import { getEnabledSources } from "./localSources";
+import type { LocalResult, LocalSource } from "./localSourceTypes";
 import { normalizeUrl } from "./normalizeUrl";
 
 export const sourceUrl = (doc: SearchDoc) =>
