@@ -1,6 +1,6 @@
 # Chrome Web Store listing — SurfMind - Smarter Browsing
 
-Last updated December 25, 2026
+Last updated January 1, 2027
 
 ## Store listing
 
@@ -24,7 +24,7 @@ Help people find and revisit pages and files from their own browsing activity.
 
 ## Graphics and assets
 
-The manifest uses the 16, 32, 48 and 128 px PNG icons in `public/`. Refresh the Combined results and Settings screenshots for 1.12.0. Use a test profile with sample pages and file names.
+The manifest uses the 16, 32, 48 and 128 px PNG icons in `public/`. Refresh the search, Saved links and Settings screenshots for 1.12.1 in light and dark mode. Use a test profile with sample pages and file names.
 
 ## Permissions justification
 
@@ -58,4 +58,5 @@ Choosing a star on a tab or Reading List result saves that page's URL, title and
 
 | Version                 | Date              | Changes                                                                                              |
 | ----------------------- | ----------------- | ---------------------------------------------------------------------------------------------------- |
-| 1.12.0 (in development) | December 25, 2026 | Added optional local sources in Settings, grouped matches and local badges across all search scopes. |
+| 1.12.1 (in development) | January 1, 2027   | Added automatic dark mode, aligned local result icons and improved Saved link titles.                |
+| 1.12.0                  | December 26, 2026 | Added optional local sources in Settings, grouped matches and local badges across all search scopes. |

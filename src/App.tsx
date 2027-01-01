@@ -1,4 +1,5 @@
 import "./App.css";
+import "./darkMode.css";
 import Popup from "./components/Popup";
 import UserState from "./context/UserState";
 
