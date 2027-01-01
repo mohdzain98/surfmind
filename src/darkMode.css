@@ -1,0 +1,523 @@
+@media (prefers-color-scheme: dark) {
+  :root {
+    --panel: #191b21;
+    --surface: #22252e;
+    --raised: #2b2f3a;
+    --hover: #343947;
+    --line: #404552;
+    --text: #f1f3f8;
+    --secondary: #c4cad6;
+    --muted: #adb5c5;
+    --purple: #c1aaff;
+    --blue: #90baff;
+    --red: #ff9ba6;
+    --green: #78d8ae;
+    --purple-soft: #362d50;
+    --blue-soft: #233754;
+    --red-soft: #442b36;
+    --green-soft: #203d35;
+  }
+
+  body,
+  .side-panel-shell,
+  .recent-search-item,
+  .recent-search-trigger,
+  .recent-search-content,
+  .saved-history-pagination {
+    background: var(--panel);
+    color: var(--text);
+  }
+
+  .side-panel-shell :is(.border, .border-top, .border-bottom) {
+    border-color: var(--line) !important;
+  }
+
+  .side-panel-shell .bg-light {
+    background-color: var(--surface) !important;
+  }
+
+  .text-muted {
+    color: var(--muted) !important;
+  }
+
+  a,
+  .form-text {
+    color: var(--blue);
+  }
+
+  .text-primary {
+    color: var(--blue) !important;
+  }
+
+  .text-danger {
+    color: var(--red) !important;
+  }
+
+  .text-success {
+    color: var(--green) !important;
+  }
+
+  .btn-close {
+    filter: invert(1);
+  }
+
+  .form-control,
+  .form-control:focus,
+  .form-control:disabled,
+  .dropdown-menu,
+  .list-group-item,
+  .btn-light,
+  .btn-outline-secondary,
+  .search-composer-input,
+  .search-response-mode-menu,
+  .bookmark-folder-scope select,
+  .fast-action-secondary,
+  .recent-search-rerun,
+  .settings-sync-counts,
+  .local-results,
+  .fast-strictness-options label,
+  .fast-results-options,
+  .saved-history-content,
+  .privacy-filtering-card,
+  .privacy-dialog,
+  .sync-status,
+  .sync-pairing-trigger,
+  .linked-devices,
+  .manual-sync-notice,
+  .update-device-example,
+  .update-cta-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--line);
+  }
+
+  .dropdown-item,
+  .search-response-mode-menu button,
+  .search-response-option-copy strong,
+  .search-welcome h1,
+  .search-thought-toggle,
+  .panel-back-button,
+  .source-card-heading,
+  .recent-fast-results .result-card-recent .source-card-heading,
+  .recent-search-answer,
+  .saved-link-title,
+  .search-thought-toggle:hover,
+  .search-thought-toggle:focus-visible,
+  .settings-home h1,
+  .settings-tile,
+  .settings-sync-counts-heading strong,
+  .local-result-action,
+  .fast-mode-settings-heading h2,
+  .fast-setting-group legend,
+  .fast-strictness-options strong,
+  .saved-history-heading h2,
+  .saved-history-row-copy strong,
+  .saved-history-empty h3,
+  .saved-bookmarks-heading h2,
+  .saved-bookmarks-folder-copy strong,
+  .saved-bookmarks-empty h3,
+  .privacy-dialog h3,
+  .privacy-history-ranges legend,
+  .privacy-action h3,
+  .privacy-filtering-card h3,
+  .linked-devices-heading h3,
+  .linked-device-name strong,
+  .update-takeover h1,
+  .update-highlight h2,
+  .update-device-example-copy strong,
+  .update-banner strong {
+    color: var(--text);
+  }
+
+  .settings-button,
+  .manual-sync-button,
+  .search-clear-button,
+  .search-response-mode-trigger,
+  .search-welcome-tagline,
+  .search-welcome-line,
+  .search-thought-list,
+  .settings-sync-resource-name,
+  .local-results h3,
+  .recent-searches-link,
+  .source-snippet,
+  .recent-fast-results .result-card-recent .source-snippet,
+  .saved-history-section h3,
+  .saved-history-section p,
+  .saved-history-pagination button,
+  .saved-bookmarks-folder-main,
+  .privacy-dialog-copy,
+  .privacy-confirm-label,
+  .privacy-history-range,
+  .sync-code-card > span,
+  .linked-device-actions button,
+  .rate-prompt-actions button:not(.rate-prompt-primary),
+  .rate-prompt-copy h2 {
+    color: var(--secondary);
+  }
+
+  .search-composer-input::placeholder,
+  .form-control::placeholder,
+  .search-response-disclaimer,
+  .search-response-option-copy small,
+  .answer-context,
+  .answer-sync-tip,
+  .source-card-link,
+  .source-card-date,
+  .recent-fast-results .result-card-recent .source-card-link,
+  .recent-fast-results .result-card-recent .source-card-date,
+  .recent-search-time,
+  .recent-search-chevron-button,
+  .recent-searches-link-arrow,
+  .settings-home-subtitle,
+  .settings-tile-copy small,
+  .settings-sync-note,
+  .settings-sync-resource-summary,
+  .settings-sync-state,
+  .local-result-action small,
+  .local-source-settings > p,
+  .local-source-settings .fast-mode-settings-heading p,
+  .local-source-option small,
+  .fast-mode-settings-heading p,
+  .fast-strictness-options small,
+  .fast-results-options label,
+  .fast-results-setting > p,
+  .fast-settings-note,
+  .saved-history-heading p,
+  .saved-history-empty,
+  .saved-history-status,
+  .saved-history-count,
+  .saved-history-row-copy small,
+  .saved-history-pagination span,
+  .saved-bookmarks-heading p,
+  .saved-bookmarks-empty,
+  .saved-bookmarks-status,
+  .saved-bookmarks-count,
+  .saved-bookmarks-folder-copy small,
+  .privacy-action p,
+  .privacy-filtering-card p,
+  .privacy-history-range small,
+  .sync-settings-description,
+  .linked-devices-heading p,
+  .linked-device-copy > small,
+  .rate-prompt-copy p,
+  .update-intro,
+  .update-highlight p,
+  .update-device-example-copy span,
+  .update-device-example-copy small,
+  .update-banner p,
+  .app-footer {
+    color: var(--muted);
+  }
+
+  .settings-menu,
+  .update-highlights,
+  .settings-tile + .settings-tile,
+  .local-source-option,
+  .recent-search-item,
+  .recent-search-item:last-child,
+  .recent-fast-results .result-card-recent + .result-card-recent,
+  .search-response-mode-menu button + button,
+  .answer-sync-tip,
+  .saved-history-list,
+  .saved-history-item,
+  .saved-history-item:first-of-type,
+  .saved-history-section + .saved-history-section,
+  .saved-history-pagination,
+  .saved-history-empty,
+  .saved-bookmarks-empty,
+  .saved-bookmarks-list > ul,
+  .saved-bookmarks-children,
+  .saved-bookmarks-item + .saved-bookmarks-item,
+  .privacy-action,
+  .privacy-history-range,
+  .sync-block,
+  .linked-devices-heading.is-expanded,
+  .linked-device-row + .linked-device-row,
+  .update-highlight + .update-highlight,
+  .recent-searches-link {
+    border-color: var(--line);
+  }
+
+  .dropdown-item:hover,
+  .dropdown-item:focus,
+  .search-response-mode-menu button:hover,
+  .search-response-mode-menu button:focus-visible,
+  .settings-tile:hover,
+  .settings-tile:focus-visible,
+  .recent-search-trigger:hover,
+  .recent-search-trigger:focus-visible,
+  .recent-search-trigger:hover .recent-search-chevron-button,
+  .recent-search-trigger:focus-visible .recent-search-chevron-button,
+  .recent-fast-results .result-card-recent:hover,
+  .recent-search-rerun:hover,
+  .recent-search-rerun:focus-visible,
+  .recent-search-source-chip:hover:not(:disabled),
+  .recent-search-source-chip:focus-visible:not(:disabled),
+  .saved-history-item summary:hover,
+  .saved-history-item summary:focus-visible,
+  .saved-history-pagination button:hover:not(:disabled),
+  .saved-history-pagination button:focus-visible:not(:disabled),
+  button.saved-bookmarks-folder-main:hover,
+  button.saved-bookmarks-folder-main:focus-visible,
+  .panel-back-button:hover,
+  .panel-back-button:focus-visible,
+  .recent-searches-link:hover,
+  .recent-searches-link:focus-visible,
+  .linked-device-actions button:hover,
+  .btn-light:hover,
+  .btn-outline-secondary:hover {
+    background: var(--hover);
+    color: var(--text);
+  }
+
+  .recent-search-source-chip,
+  .saved-bookmarks-folder-count,
+  .linked-devices-count,
+  .manual-sync-button:disabled:not(.is-syncing) {
+    background: var(--raised);
+    color: var(--secondary);
+  }
+
+  .search-welcome-divider::before,
+  .search-welcome-divider::after,
+  .search-thought-item:not(:last-child)::after {
+    background: var(--line);
+  }
+
+  .search-welcome-divider span {
+    background: var(--purple);
+    border-color: var(--purple-soft);
+  }
+
+  .search-thought-icon,
+  .sync-pairing-chevron,
+  .linked-devices-chevron,
+  .app-footer a {
+    color: var(--muted);
+  }
+
+  .app-footer a:hover,
+  .app-footer a:focus-visible {
+    color: var(--text);
+  }
+
+  .search-welcome-icon,
+  .settings-tile-icon.is-fast,
+  .settings-tile-icon.is-privacy,
+  .settings-button:hover,
+  .settings-button:focus-visible,
+  .settings-button.is-active,
+  .manual-sync-button:hover,
+  .manual-sync-button:focus-visible,
+  .search-response-mode-trigger:hover:not(:disabled),
+  .search-response-mode-menu button.is-selected,
+  .search-response-option-icon,
+  .fast-search-status,
+  .fast-no-match,
+  .fast-no-match-icon,
+  .fast-results-footer,
+  .recent-searches-empty-card,
+  .recent-searches-empty-icon,
+  .linked-browser-tag,
+  .local-result-badge,
+  .fast-strictness-options label.is-selected,
+  .fast-strictness-options em,
+  .fast-results-options label.is-selected,
+  .sync-code-card,
+  .linked-device-icon,
+  .update-takeover-icon,
+  .update-highlight-icon,
+  .update-device-example-badge,
+  .update-cta-secondary:hover,
+  .update-cta-secondary:focus-visible {
+    background: var(--purple-soft);
+    color: var(--purple);
+    border-color: #554575;
+  }
+
+  .search-response-option-check,
+  .heading-breadcrumb,
+  .recent-fast-results .result-card-recent .heading-breadcrumb,
+  .search-thought-item.thought-generation .search-thought-icon,
+  .answer-sync-tip button,
+  .fast-no-match h2,
+  .fast-results-footer button,
+  .fast-action-secondary,
+  .recent-search-fast-tag,
+  .local-results h2,
+  .local-result-action svg,
+  .local-more,
+  .local-result-action:not(:disabled):hover strong,
+  a.saved-link-title:hover,
+  a.saved-link-title:focus-visible,
+  .privacy-filtering-card a,
+  .sync-code-card code,
+  .update-eyebrow,
+  .update-loading {
+    color: var(--purple);
+  }
+
+  .fast-no-match p,
+  .fast-results-footer p,
+  .fast-results-footer small,
+  .recent-searches-empty-card p {
+    color: var(--secondary);
+  }
+
+  .answer-card,
+  .settings-tile-icon.is-sync,
+  .sync-pairing-trigger:hover,
+  .sync-pairing-trigger[aria-expanded="true"],
+  .privacy-history-range:has(input:checked),
+  .privacy-filtering-icon,
+  .sync-pairing-trigger-icon,
+  .linked-device-name span,
+  .recent-search-item.mode-history .recent-search-entry-icon,
+  .recent-search-item.mode-history .recent-search-mode,
+  .alert-info {
+    background: var(--blue-soft);
+    border-color: #405a82;
+    color: var(--blue);
+  }
+
+  .answer-card {
+    color: var(--text);
+  }
+
+  .sync-status.is-linked,
+  .settings-tile-icon.is-history,
+  .settings-tile-icon.is-local,
+  .manual-sync-notice.is-success,
+  .local-source-tag,
+  button.local-source-tag:hover,
+  button.local-source-tag:focus-visible,
+  .recent-search-item.mode-combined .recent-search-entry-icon,
+  .recent-search-item.mode-combined .recent-search-mode,
+  .alert-success {
+    background: var(--green-soft);
+    border-color: #356b55;
+    color: var(--green);
+  }
+
+  .bookmark-folder-pin,
+  .settings-tile-icon.is-bookmarks,
+  .saved-bookmarks-folder-icon,
+  .source-folder-tag,
+  .search-clear-button:hover,
+  .search-clear-button:focus-visible,
+  .saved-bookmarks-search-button:hover,
+  .saved-bookmarks-search-button:focus-visible,
+  .linked-device-actions button.is-danger:hover,
+  .privacy-action-all,
+  .sync-danger-zone,
+  .manual-sync-notice.is-error,
+  .update-banner,
+  .update-banner-icon,
+  .recent-search-item.mode-bookmark .recent-search-entry-icon,
+  .recent-search-item.mode-bookmark .recent-search-mode,
+  .alert-danger {
+    background: var(--red-soft);
+    border-color: #7a424e;
+    color: var(--red);
+  }
+
+  .btn-outline-primary,
+  .search-thought-item.thought-retrieval .search-thought-icon,
+  .settings-sync-resource-state.is-other-devices,
+  .settings-sync-resource-state.is-capacity-other-devices {
+    color: var(--blue);
+  }
+
+  .btn-outline-success,
+  .settings-sync-resource-state,
+  .settings-sync-state.is-matched,
+  .search-thought-item.thought-validation .search-thought-icon {
+    color: var(--green);
+  }
+
+  .btn-outline-danger,
+  .update-banner-label,
+  .bookmark-folder-scope select,
+  .bookmark-folder-chevron,
+  .saved-bookmarks-search-button,
+  .linked-device-actions button.is-danger,
+  .linked-device-copy > .linked-device-error,
+  .search-thought-item.thought-error .search-thought-icon,
+  .search-thought-item.thought-empty .search-thought-icon {
+    color: var(--red);
+  }
+
+  .settings-sync-state.is-ready:not(.is-matched),
+  .settings-sync-resource-state.is-dirty,
+  .settings-sync-resource-state.is-new-local,
+  .settings-sync-resource-state.is-not-synced,
+  .settings-sync-resource-state.is-capacity-refresh {
+    color: #ffcb83;
+  }
+
+  .settings-tile-icon.is-rate {
+    background: #41351f;
+    color: #ffcb83;
+  }
+
+  .bookmark-folder-scope select:disabled {
+    background: var(--raised);
+    color: var(--muted);
+  }
+
+  .fast-action-secondary {
+    border-color: #74629b !important;
+  }
+
+  .search-composer.mode-history .search-composer-input,
+  .btn-outline-primary {
+    border-color: var(--blue);
+  }
+
+  .search-composer.mode-bookmark .search-composer-input,
+  .btn-outline-danger {
+    border-color: var(--red);
+  }
+
+  .search-composer.mode-combined .search-composer-input,
+  .btn-outline-success {
+    border-color: var(--green);
+  }
+
+  .btn-outline-primary:hover,
+  .btn-outline-danger:hover,
+  .btn-outline-success:hover {
+    color: white;
+  }
+
+  .search-composer-send:disabled {
+    opacity: 0.75;
+  }
+
+  .panel-brand {
+    background-image: linear-gradient(90deg, var(--blue), var(--purple));
+  }
+
+  .update-takeover {
+    background:
+      radial-gradient(circle at 50% 0%, var(--purple-soft), transparent 45%),
+      var(--panel);
+  }
+
+  .rate-prompt-banner {
+    --rate-prompt-soft: var(--blue-soft);
+  }
+
+  .rate-prompt-banner.mode-bookmark {
+    --rate-prompt-soft: var(--red-soft);
+  }
+
+  .rate-prompt-banner.mode-combined {
+    --rate-prompt-soft: var(--green-soft);
+  }
+
+  .rate-prompt-actions button:not(.rate-prompt-primary):hover,
+  .rate-prompt-actions button:not(.rate-prompt-primary):focus-visible {
+    background: var(--hover);
+  }
+}

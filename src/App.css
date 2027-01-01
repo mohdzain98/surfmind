@@ -382,6 +382,8 @@
 
 .answer-card {
   overflow: hidden;
+  background-color: #f8f9ff;
+  border-color: #d0d8ff;
 }
 
 .answer-context {
@@ -2081,9 +2083,15 @@ button.local-source-tag:focus-visible {
 .local-result,
 .local-result-action {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.4rem;
   min-width: 0;
+}
+
+.local-result > .settings-button {
+  flex-shrink: 0;
+  height: 1.8rem;
+  margin-top: 0.1rem;
 }
 
 .local-result-action,
@@ -2107,11 +2115,31 @@ button.local-source-tag:focus-visible {
 
 .local-result-action svg {
   flex-shrink: 0;
+  margin-top: 0.22rem;
   color: #6852b5;
 }
 
 .local-result-action strong {
   font-weight: 600;
+}
+
+.saved-link-title {
+  color: #343a40;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.saved-link-title:hover,
+a.saved-link-title:focus-visible {
+  color: #5134a3;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+a.saved-link-title:focus-visible {
+  outline: 2px solid #86b7fe;
+  outline-offset: 2px;
 }
 
 .local-result-action small {
@@ -2186,32 +2214,6 @@ button.local-source-tag:focus-visible {
 
 .local-source-settings > p {
   margin-top: 0.75rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  .settings-page,
-  .settings-tile,
-  .local-source-settings .fast-mode-settings-heading h2 {
-    color: #f3f4f6;
-    background: #202329;
-  }
-
-  .settings-tile:hover,
-  .settings-tile:focus-visible {
-    background: #30343d;
-  }
-
-  .settings-menu,
-  .settings-tile + .settings-tile,
-  .local-source-option {
-    border-color: #40454d;
-  }
-
-  .settings-tile-copy small,
-  .local-source-settings p,
-  .local-source-option small {
-    color: #bbc1cb;
-  }
 }
 
 .local-source-option.form-switch .form-check-input {

@@ -1039,10 +1039,7 @@ const Popup = (props: PopupProps) => {
           {finalReceived &&
             resultMode !== "fast" &&
             (parsed.summary || parsed.url) && (
-              <div
-                className="answer-card border rounded p-3 mt-2"
-                style={{ backgroundColor: "#f8f9ff", borderColor: "#d0d8ff" }}
-              >
+              <div className="answer-card border rounded p-3 mt-2">
                 <p
                   className="text-muted mb-1"
                   style={{

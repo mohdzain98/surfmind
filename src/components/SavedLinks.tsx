@@ -191,11 +191,16 @@ export const SavedLinksView = ({
                   >
                     <div className="text-break small">
                       {url ? (
-                        <a href={url.href} target="_blank" rel="noreferrer">
+                        <a
+                          className="saved-link-title"
+                          href={url.href}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
                           {item.title || url.hostname}
                         </a>
                       ) : (
-                        <span>{item.title}</span>
+                        <span className="saved-link-title">{item.title}</span>
                       )}
                       <div className="small text-muted">
                         {item.domain || url?.hostname}
