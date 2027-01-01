@@ -8,6 +8,7 @@ test("uses the full page for structural releases and major increases", () => {
   expect(getUpdateNotice("1.80.4", "1.90.0")).toBe("major");
   expect(getUpdateNotice("1.110.0", "1.120.0")).toBe("major");
   expect(getUpdateNotice("1.120.0", "1.120.0")).toBeNull();
+  expect(getUpdateNotice("1.120.0", "1.120.1")).toBeNull();
   expect(getUpdateNotice("2.0.0", "3.1.0")).toBe("major");
 });
 
