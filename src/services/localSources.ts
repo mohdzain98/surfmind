@@ -8,46 +8,19 @@ import { searchTabs, focusTab, readOpenTabs } from "./localTabs";
 import { searchReadingList, readReadingList } from "./localReadingList";
 import { searchDownloads, readDownloads } from "./localDownloads";
 import { queryTerms } from "./localMatching";
+import type {
+  LocalResult,
+  LocalSearchOptions,
+  LocalSearchOutcome,
+  LocalSource,
+} from "./localSourceTypes";
 
-interface LocalRow {
-  id: string;
-  title: string;
-  url: string;
-  domain: string;
-  time: number;
-  snippet?: string;
-}
-
-export type LocalResult = LocalRow &
-  (
-    | { source: "tabs"; meta: { pinned: boolean; closed: boolean } }
-    | {
-        source: "reading_list";
-        meta: { hasBeenRead: boolean; lastUpdateTime: number };
-      }
-    | {
-        source: "downloads";
-        meta: {
-          size: number;
-          exists: boolean;
-          mime: string;
-          downloadUrl?: string;
-          referrer?: string;
-        };
-      }
-  );
-
-export interface LocalSearchOptions {
-  limit: number;
-  signal: AbortSignal;
-}
-
-export interface LocalSource {
-  id: LocalSourceId;
-  isAvailable(): Promise<boolean>;
-  search(terms: string[], options: LocalSearchOptions): Promise<LocalResult[]>;
-  readForAnnotations(): Promise<LocalResult[]>;
-}
+export type {
+  LocalResult,
+  LocalSearchOptions,
+  LocalSearchOutcome,
+  LocalSource,
+};
 
 const sourceOptions = [
   {
@@ -111,20 +84,29 @@ export const searchLocalSources = async (
     signal: AbortSignal;
     limits?: Partial<Record<LocalSourceId, number>>;
   }
-): Promise<LocalResult[]> => {
+): Promise<LocalSearchOutcome> => {
   const terms = queryTerms(query);
-  if (!terms.length || limit <= 0 || signal.aborted) return [];
+  if (!terms.length || limit <= 0 || signal.aborted) {
+    return { results: [], failedSources: [] };
+  }
   const sources = await getEnabledSources();
-  if (signal.aborted) return [];
-  const results = await Promise.allSettled(
+  if (signal.aborted) return { results: [], failedSources: [] };
+  const settled = await Promise.allSettled(
     sources.map((adapter) =>
       adapter.search(terms, { limit: limits?.[adapter.id] ?? limit, signal })
     )
   );
-  if (signal.aborted) return [];
-  return results.flatMap((result) =>
-    result.status === "fulfilled" ? result.value : []
-  );
+  if (signal.aborted) return { results: [], failedSources: [] };
+  const results: LocalResult[] = [];
+  const failedSources: LocalSourceId[] = [];
+  settled.forEach((outcome, index) => {
+    if (outcome.status === "fulfilled") {
+      results.push(...outcome.value);
+    } else {
+      failedSources.push(sources[index].id);
+    }
+  });
+  return { results, failedSources };
 };
 
 export const openLocalResult = async (row: LocalResult) => {

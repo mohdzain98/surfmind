@@ -1,6 +1,6 @@
 import { matchLocalRows } from "./localMatching";
 import { webUrl } from "./normalizeUrl";
-import type { LocalResult, LocalSearchOptions } from "./localSources";
+import type { LocalResult, LocalSearchOptions } from "./localSourceTypes";
 
 export const readReadingList = async (unread = false) => {
   const entries = await chrome.readingList.query({});

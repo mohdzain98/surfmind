@@ -506,3 +506,56 @@ test("search never prompts to enable sources when they are off", async () => {
   expect(chrome.permissions.request).not.toHaveBeenCalled();
   expect(chrome.tabs.query).not.toHaveBeenCalled();
 });
+
+test("shows notice when Downloads lookup fails while keeping tabs and server results", async () => {
+  enableLocalSearch();
+  (chrome.downloads.search as jest.Mock).mockRejectedValue(
+    new Error("Downloads unavailable")
+  );
+  mockSearchStreamQueue([
+    createSseResponse([{ step: "final", data: { result: "Server answer" } }]),
+  ]);
+  renderApp();
+  await submitCombined();
+  expect(await screen.findByText("Server answer")).toBeInTheDocument();
+  expect(await screen.findByText("Guide 0")).toBeInTheDocument();
+  expect(
+    await screen.findByText(
+      "Could not search Downloads. Check browser permissions or try again."
+    )
+  ).toBeInTheDocument();
+});
+
+test("empty local search shows no failure notice and cancellation stays silent", async () => {
+  enableLocalSearch();
+  (chrome.tabs.query as jest.Mock).mockResolvedValue([]);
+  (chrome.downloads.search as jest.Mock).mockResolvedValue([]);
+  (chrome.readingList.query as jest.Mock).mockResolvedValue([]);
+  mockSearchStreamQueue([
+    createSseResponse([{ step: "final", data: { result: "Server answer" } }]),
+  ]);
+  renderApp();
+  await submitCombined();
+  expect(await screen.findByText("Server answer")).toBeInTheDocument();
+  expect(screen.queryByText(/Could not search/)).not.toBeInTheDocument();
+  expect(screen.queryByText("On this browser")).not.toBeInTheDocument();
+
+  let rejectDownloads!: (error: Error) => void;
+  (chrome.downloads.search as jest.Mock).mockImplementationOnce(
+    () =>
+      new Promise((_, reject) => {
+        rejectDownloads = reject;
+      })
+  );
+  mockSearchStreamQueue([createPendingSseResponse()]);
+  const input = await screen.findByPlaceholderText(
+    "Ask across history and bookmarks…"
+  );
+  fireEvent.change(input, { target: { value: "guide" } });
+  fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+  await waitFor(() => expect(rejectDownloads).toBeDefined());
+  fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+  rejectDownloads(new Error("aborted"));
+  await Promise.resolve();
+  expect(screen.queryByText(/Could not search/)).not.toBeInTheDocument();
+});

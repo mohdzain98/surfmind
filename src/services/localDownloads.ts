@@ -1,6 +1,6 @@
 import { matchLocalRows } from "./localMatching";
 import { normalizeUrl, webUrl } from "./normalizeUrl";
-import type { LocalResult, LocalSearchOptions } from "./localSources";
+import type { LocalResult, LocalSearchOptions } from "./localSourceTypes";
 
 const scanLimit = 100;
 

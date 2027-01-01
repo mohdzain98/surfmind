@@ -1,6 +1,6 @@
 import { matchLocalRows } from "./localMatching";
 import { webUrl } from "./normalizeUrl";
-import type { LocalResult, LocalSearchOptions } from "./localSources";
+import type { LocalResult, LocalSearchOptions } from "./localSourceTypes";
 
 const tabRow = (tab: chrome.tabs.Tab, closedAt?: number): LocalResult[] => {
   const url = webUrl(tab.url);

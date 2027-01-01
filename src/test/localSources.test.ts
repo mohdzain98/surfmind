@@ -10,8 +10,13 @@ test.each(examples)(
   }
 );
 
-const search = (query: string, limit?: number) =>
-  searchLocalSources(query, { limit, signal: new AbortController().signal });
+const search = async (query: string, limit?: number) =>
+  (
+    await searchLocalSources(query, {
+      limit,
+      signal: new AbortController().signal,
+    })
+  ).results;
 
 beforeEach(() => {
   global.chrome = {
@@ -323,7 +328,11 @@ test("skips revoked sources, isolates API failures and discards cancelled result
       hasBeenRead: false,
     },
   ]);
-  expect(await search("pricing")).toHaveLength(1);
+  const outcome = await searchLocalSources("pricing", {
+    signal: new AbortController().signal,
+  });
+  expect(outcome.results).toHaveLength(1);
+  expect(outcome.failedSources).toEqual(["downloads"]);
   expect(chrome.tabs.query).not.toHaveBeenCalled();
   const controller = new AbortController();
   (chrome.runtime.sendMessage as jest.Mock).mockImplementationOnce(() => {
@@ -332,5 +341,5 @@ test("skips revoked sources, isolates API failures and discards cancelled result
   });
   expect(
     await searchLocalSources("pricing", { signal: controller.signal })
-  ).toEqual([]);
+  ).toEqual({ results: [], failedSources: [] });
 });
